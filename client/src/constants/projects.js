@@ -28,7 +28,7 @@ export const PROJECTS = [
     name: 'Fire & Smoke Detection',
     description: 'Watch a feed for visible fire and smoke.',
     icon: Flame,
-    status: PROJECT_STATUS.inDevelopment,
+    status: PROJECT_STATUS.demo,
   },
   {
     slug: 'safety-cap-detection',
