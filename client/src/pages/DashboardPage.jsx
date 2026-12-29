@@ -34,7 +34,7 @@ export default function DashboardPage() {
       </section>
 
       <section aria-labelledby="planned-heading" className="mt-10">
-        <SectionHeading id="planned-heading" title="Coming next" note="Not built yet" />
+        <SectionHeading id="planned-heading" title="Coming next" note="Working on it, live soon" />
         <PlannedProjects />
       </section>
 

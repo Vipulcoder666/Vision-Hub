@@ -56,7 +56,7 @@ export const PROJECTS = [
   },
 ]
 
-/** Ideas that are not built yet, so they have no page. */
+/** Projects in progress. They get a page when they go live. */
 export const PLANNED_PROJECTS = [
   {
     name: 'Restricted Zone Alert',

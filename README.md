@@ -12,7 +12,7 @@ Every project works with a webcam, a video file or a CCTV camera on your network
 | Fire & Smoke Detection | Raise alerts for visible fire and smoke | Live |
 | Safety Cap Detection | Check whether people are wearing helmets | Live |
 
-**Coming next:** Restricted Zone Alert, Product Counter and Number Plate Recognition. These are planned and not built yet.
+**Coming next:** Restricted Zone Alert, Product Counter and Number Plate Recognition. I am working on these, and they will go live soon.
 
 ## What it covers
 

@@ -1,7 +1,7 @@
 import StatusBadge from '@/components/ui/StatusBadge'
 import { PLANNED_PROJECTS } from '@/constants/projects'
 
-/** Dashed and without links, so planned work never looks like a finished project. */
+/** Dashed and without links, so work in progress never looks like a finished project. */
 export default function PlannedProjects() {
   return (
     <ul className="grid gap-4 md:grid-cols-3">
@@ -14,7 +14,7 @@ export default function PlannedProjects() {
           <h3 className="mt-4 font-medium">{name}</h3>
           <p className="mt-1 mb-5 text-sm text-muted">{description}</p>
           <div className="mt-auto">
-            <StatusBadge>Planned</StatusBadge>
+            <StatusBadge tone="warning">In progress</StatusBadge>
           </div>
         </li>
       ))}
