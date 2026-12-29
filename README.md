@@ -8,9 +8,7 @@ Run computer vision projects on your own computer, with a webcam, a video file o
 | Attendance System | Mark employee attendance from CCTV | Live |
 | Fire & Smoke Detection | Raise alerts for visible fire and smoke | Live |
 | Safety Cap Detection | Check whether people are wearing helmets | Live |
-| ONVIF Camera Discovery | Find ONVIF cameras on the local network | Demo data |
-
-ONVIF Camera Discovery has a complete interface, but does not scan the network yet.
+| ONVIF Camera Discovery | Find RTSP addresses and watch cameras live | Live |
 
 ## Requirements
 
@@ -70,6 +68,16 @@ Open http://localhost:5173. The top bar shows "AI service online" when both part
 
 Faces need to be at least 24 pixels wide in the camera picture, and more than 40 for reliable results. For this project use the camera's main stream if faces are far away. A recorded video tests recognition without saving attendance.
 
+## Finding cameras with ONVIF
+
+1. Connect the computer to the same network as the cameras.
+2. Open **ONVIF Camera Discovery**, enter the cameras' user name and password, and choose **Start ONVIF**.
+3. Every RTSP address is listed, including each channel of a recorder (NVR). View all cameras together, up to 9 at a time, or only one.
+
+Found cameras can also be chosen in the other projects under **ONVIF discovery**. If cameras have different logins, scan once with each.
+
+If nothing is found, check that ONVIF is turned on in the camera (some brands need a separate ONVIF user), allow Python in the computer's firewall, or enter the IP address of one camera. Many routers block discovery between Wi-Fi and cable or on guest networks.
+
 ## Using a CCTV camera
 
 1. Connect the computer to the same network as the camera.
@@ -87,10 +95,11 @@ One session runs at a time, at 3 frames per second, and the model is skipped whi
 | `VISIONHUB_AI_FPS` | `3` | Detections per second. Lower uses less CPU |
 | `VISIONHUB_AI_THREADS` | `2` | CPU threads used by the model |
 | `VISIONHUB_STREAM_FPS` | `8` | CCTV pictures per second shown in the browser |
+| `VISIONHUB_GRID_FPS` | `4` | Pictures per second when all cameras are shown together |
 
 ## Privacy
 
-Video is processed on your computer and is not saved. Results, employee names, small face pictures and face data are stored only in `ai-services/data/visionhub.db`, which Git ignores. Deleting an employee also deletes their face data and attendance. Get your employees' consent before adding their photos.
+Video is processed on your computer and is not saved. Results, employee names, small face pictures and face data are stored only in `ai-services/data/visionhub.db`, which Git ignores. Camera passwords are never stored: they stay in the open page until it is reloaded. Deleting an employee also deletes their face data and attendance. Get your employees' consent before adding their photos.
 
 The service accepts connections only from the same computer. It has no login, so do not expose it to a network or the internet.
 
