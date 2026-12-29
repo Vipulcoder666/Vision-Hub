@@ -1,15 +1,15 @@
 import { X } from 'lucide-react'
-import { useEffect, useId, useRef } from 'react'
+import { useId, useLayoutEffect, useRef } from 'react'
 
 /** Render it to open it. `onClose` runs for the button, Escape and clicks outside. */
 export default function Modal({ title, onClose, children }) {
   const dialogRef = useRef(null)
   const titleId = useId()
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current
     dialog.showModal()
-    // Closing before removal lets the browser return focus to the button that opened it.
+    // Layout cleanup runs before removal, so the browser can return focus to the opening button.
     return () => dialog.close()
   }, [])
 
@@ -22,7 +22,7 @@ export default function Modal({ title, onClose, children }) {
         onClose()
       }}
       onClick={(event) => event.target === event.currentTarget && onClose()}
-      className="m-auto w-full max-w-lg rounded-md border border-line-strong bg-surface text-ink backdrop:bg-canvas/75 max-sm:max-w-[calc(100vw-2rem)]"
+      className="m-auto w-full max-w-lg rounded-md border border-line-strong bg-surface text-ink transition-opacity duration-150 backdrop:bg-canvas/75 starting:open:opacity-0 max-sm:max-w-[calc(100vw-2rem)]"
     >
       <div className="flex items-center justify-between gap-4 border-b border-line py-3 pr-3 pl-5">
         <h2 id={titleId} className="font-medium">

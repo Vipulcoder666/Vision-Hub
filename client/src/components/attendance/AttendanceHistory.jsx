@@ -28,7 +28,7 @@ export default function AttendanceHistory({ onSelectDay }) {
         <button
           type="button"
           onClick={() => onSelectDay(row.day)}
-          className="font-medium text-accent transition-colors hover:text-accent-hover"
+          className="-mx-2 -my-1.5 rounded px-2 py-1.5 font-medium text-accent transition-colors hover:bg-raised hover:text-accent-hover"
         >
           View<span className="sr-only"> {formatDay(row.day)}</span>
         </button>

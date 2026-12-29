@@ -9,7 +9,8 @@ export default function Breadcrumbs() {
   return (
     <nav aria-label="Breadcrumb" className="min-w-0 text-sm">
       <ol className="flex items-center gap-1.5">
-        <li>
+        {/* On phones the menu already links to the dashboard, so the project name gets the space. */}
+        <li className={project ? 'max-sm:hidden' : undefined}>
           <Link
             to="/"
             className={project ? 'text-muted transition-colors hover:text-ink' : 'text-ink'}
@@ -19,7 +20,7 @@ export default function Breadcrumbs() {
         </li>
         {project && (
           <li className="flex min-w-0 items-center gap-1.5">
-            <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-subtle" />
+            <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-subtle max-sm:hidden" />
             <span aria-current="page" className="truncate">
               {project.name}
             </span>

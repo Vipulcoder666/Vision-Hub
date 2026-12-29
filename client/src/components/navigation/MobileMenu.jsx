@@ -34,7 +34,7 @@ export default function MobileMenu() {
         ref={dialogRef}
         aria-label="Menu"
         onClick={(event) => event.target === event.currentTarget && close()}
-        className="h-dvh max-h-none w-72 max-w-[85vw] border-r border-line bg-canvas text-ink backdrop:bg-canvas/75"
+        className="h-dvh max-h-none w-72 max-w-[85vw] border-r border-line bg-canvas text-ink transition-transform duration-200 backdrop:bg-canvas/75 starting:open:-translate-x-full"
       >
         <div className="flex h-full flex-col">
           <div className="flex h-14 shrink-0 items-center justify-between border-b border-line pr-2.5 pl-5">

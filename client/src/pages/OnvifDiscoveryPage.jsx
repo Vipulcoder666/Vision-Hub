@@ -64,7 +64,7 @@ export default function OnvifDiscoveryPage() {
         <button
           type="button"
           onClick={() => setSelectedCamera(camera)}
-          className="font-medium text-accent transition-colors hover:text-accent-hover"
+          className="-mx-2 -my-1.5 rounded px-2 py-1.5 font-medium text-accent transition-colors hover:bg-raised hover:text-accent-hover"
         >
           Details<span className="sr-only"> for {camera.name}</span>
         </button>
