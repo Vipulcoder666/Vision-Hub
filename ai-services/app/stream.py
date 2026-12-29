@@ -7,7 +7,7 @@ The page first sends {"type": "start", "source": {"type": ..., "label": ...}}.
 
 import asyncio
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Coroutine
 
 import cv2
 import numpy as np
@@ -58,6 +58,19 @@ async def run_session(
             )
 
 
+async def run_live_view(websocket: WebSocket) -> None:
+    """Shows a camera without detection. `isSmall` is for a grid of several cameras."""
+    request = await _receive_source(websocket)
+    if request.get("type") != "cctv" or not is_rtsp_url(request.get("url")):
+        raise SessionError("That video source is not valid.")
+    if request.get("isSmall") is True:
+        width, frames_per_second = config.GRID_WIDTH, config.GRID_FPS
+    else:
+        width, frames_per_second = config.SINGLE_VIEW_WIDTH, config.STREAM_FPS
+    camera = RtspCamera(request["url"], frames_per_second, width, decode_threads=1)
+    await _run_camera(camera, _send_camera_frames(websocket, camera, width), websocket=websocket)
+
+
 async def _receive_source(websocket: WebSocket) -> dict:
     try:
         message = await asyncio.wait_for(websocket.receive_json(), START_TIMEOUT_SECONDS)
@@ -93,12 +106,20 @@ async def _receive_frame(websocket: WebSocket) -> bytes:
 
 async def _process_camera(websocket: WebSocket, detection: DetectionSession, url: str) -> None:
     camera = RtspCamera(url, config.STREAM_FPS, max(config.STREAM_WIDTH, detection.frame_width))
+    await _run_camera(
+        camera,
+        _send_camera_frames(websocket, camera, config.STREAM_WIDTH),
+        _send_camera_results(websocket, camera, detection),
+        websocket=websocket,
+    )
+
+
+async def _run_camera(
+    camera: RtspCamera, *senders: Coroutine[None, None, None], websocket: WebSocket
+) -> None:
+    """Runs until the page disconnects or a sender fails, then closes the camera."""
     camera.start()
-    tasks = [
-        asyncio.create_task(_send_camera_frames(websocket, camera)),
-        asyncio.create_task(_send_camera_results(websocket, camera, detection)),
-        asyncio.create_task(_wait_for_disconnect(websocket)),
-    ]
+    tasks = [asyncio.create_task(job) for job in (*senders, _wait_for_disconnect(websocket))]
     try:
         done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
         for task in done:
@@ -110,7 +131,7 @@ async def _process_camera(websocket: WebSocket, detection: DetectionSession, url
         await asyncio.gather(*tasks, return_exceptions=True)
 
 
-async def _send_camera_frames(websocket: WebSocket, camera: RtspCamera) -> None:
+async def _send_camera_frames(websocket: WebSocket, camera: RtspCamera, width: int) -> None:
     last_id, last_status = 0, None
     while True:
         status = camera.status
@@ -128,11 +149,11 @@ async def _send_camera_frames(websocket: WebSocket, camera: RtspCamera) -> None:
             await asyncio.sleep(0.02)
             continue
         last_id = frame_id
-        await websocket.send_bytes(await asyncio.to_thread(_to_preview, frame))
+        await websocket.send_bytes(await asyncio.to_thread(_to_preview, frame, width))
 
 
-def _to_preview(frame: np.ndarray) -> bytes:
-    small = limit_width(frame, config.STREAM_WIDTH)
+def _to_preview(frame: np.ndarray, width: int) -> bytes:
+    small = limit_width(frame, width)
     return cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY])[1].tobytes()
 
 

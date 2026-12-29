@@ -134,3 +134,14 @@ def test_motion_gate_rests_on_a_still_picture():
     assert gate.should_run(still, 10)  # periodic refresh
     assert not gate.should_run(still, 11)
     assert gate.should_run(changed, 11.3)
+
+
+def test_live_view_accepts_only_cameras(client):
+    with client.websocket_connect(f"{HOST}/ws/live", headers=ORIGIN) as socket:
+        socket.send_json(BROWSER)
+        assert socket.receive_json()["type"] == "error"
+    with (
+        pytest.raises(WebSocketDisconnect),
+        client.websocket_connect(f"{HOST}/ws/live", headers={"origin": "https://example.com"}),
+    ):
+        pass

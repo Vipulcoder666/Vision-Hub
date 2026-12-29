@@ -2,7 +2,7 @@
 
 import asyncio
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 import cv2
@@ -12,10 +12,10 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.websockets import WebSocketState
 
-from app import config, employees, history, storage
+from app import cameras, config, employees, history, storage
 from app.detectors.session import SessionError
 from app.projects import PROJECTS
-from app.stream import run_session
+from app.stream import run_live_view, run_session
 
 logger = logging.getLogger("visionhub")
 
@@ -24,6 +24,7 @@ cv2.setNumThreads(1)
 
 # One session at a time keeps the CPU usable for everything else.
 active_session = asyncio.Lock()
+live_views = asyncio.Semaphore(config.MAX_LIVE_VIEWS)
 
 
 @asynccontextmanager
@@ -33,6 +34,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="VisionHub AI service", lifespan=lifespan)
+app.include_router(cameras.router)
 app.include_router(employees.router)
 app.include_router(history.router)
 
@@ -69,27 +71,48 @@ def overview() -> dict:
     }
 
 
+@app.websocket("/ws/live")
+async def live_view(websocket: WebSocket) -> None:
+    async def run() -> None:
+        if live_views.locked():
+            raise SessionError("Too many cameras are open. Close some and try again.")
+        async with live_views:
+            await run_live_view(websocket)
+
+    await _serve(websocket, run)
+
+
 @app.websocket("/ws/{slug}")
 async def detect(websocket: WebSocket, slug: str) -> None:
-    project = PROJECTS.get(slug)
-    if project is None or websocket.headers.get("origin") not in config.ALLOWED_ORIGINS:
+    async def run() -> None:
+        if active_session.locked():
+            raise SessionError("Another detection session is already running. Stop it first.")
+        async with active_session:
+            PROJECTS[slug].check_models()
+            await run_session(websocket, slug, PROJECTS[slug].create_session)
+
+    if slug in PROJECTS:
+        await _serve(websocket, run)
+    else:
+        await websocket.close(code=1008)
+
+
+async def _serve(websocket: WebSocket, run: Callable[[], Awaitable[None]]) -> None:
+    """Accepts our own pages only, and turns every failure into a message for the page."""
+    if websocket.headers.get("origin") not in config.ALLOWED_ORIGINS:
         await websocket.close(code=1008)
         return
 
     await websocket.accept()
     try:
-        if active_session.locked():
-            raise SessionError("Another detection session is already running. Stop it first.")
-        async with active_session:
-            project.check_models()
-            await run_session(websocket, slug, project.create_session)
+        await run()
     except WebSocketDisconnect:
         pass
     except SessionError as error:
         await _fail(websocket, str(error))
     except Exception:
-        logger.exception("Detection session failed")
-        await _fail(websocket, "Something went wrong in the detection service.")
+        logger.exception("Session failed")
+        await _fail(websocket, "Something went wrong in the AI service.")
 
 
 async def _fail(websocket: WebSocket, message: str) -> None:

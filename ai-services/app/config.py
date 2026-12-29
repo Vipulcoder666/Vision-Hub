@@ -36,4 +36,10 @@ AI_THREADS = int(os.getenv("VISIONHUB_AI_THREADS", "2"))
 STREAM_FPS = float(os.getenv("VISIONHUB_STREAM_FPS", "8"))
 STREAM_WIDTH = int(os.getenv("VISIONHUB_STREAM_WIDTH", "800"))
 
+# Live view of several cameras at once uses small pictures.
+GRID_FPS = float(os.getenv("VISIONHUB_GRID_FPS", "4"))
+GRID_WIDTH = 480
+SINGLE_VIEW_WIDTH = 1280
+MAX_LIVE_VIEWS = 32
+
 MAX_FRAME_BYTES = 2 * 1024 * 1024
