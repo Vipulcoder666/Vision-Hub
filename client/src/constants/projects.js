@@ -20,7 +20,7 @@ export const PROJECTS = [
     name: 'Attendance System',
     description: 'Mark employee attendance from office CCTV cameras.',
     icon: ScanFace,
-    status: PROJECT_STATUS.demo,
+    status: PROJECT_STATUS.live,
   },
   {
     slug: 'fire-smoke-detection',
@@ -28,7 +28,7 @@ export const PROJECTS = [
     name: 'Fire & Smoke Detection',
     description: 'Watch a feed for visible fire and smoke.',
     icon: Flame,
-    status: PROJECT_STATUS.demo,
+    status: PROJECT_STATUS.live,
   },
   {
     slug: 'safety-cap-detection',
@@ -36,7 +36,7 @@ export const PROJECTS = [
     name: 'Safety Cap Detection',
     description: 'Check whether people on site are wearing helmets.',
     icon: HardHat,
-    status: PROJECT_STATUS.demo,
+    status: PROJECT_STATUS.live,
   },
   {
     slug: 'onvif-discovery',

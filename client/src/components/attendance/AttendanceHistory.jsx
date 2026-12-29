@@ -1,5 +1,7 @@
+import { CalendarDays } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import DataTable from '@/components/ui/DataTable'
+import EmptyState from '@/components/ui/EmptyState'
 import ErrorState from '@/components/ui/ErrorState'
 import LoadingState from '@/components/ui/LoadingState'
 import { useAsyncData } from '@/hooks/useAsyncData'
@@ -14,6 +16,16 @@ export default function AttendanceHistory({ onSelectDay }) {
 
   if (status === 'loading') return <LoadingState label="Loading history" />
   if (status === 'error') return <ErrorState title="Could not load the history" onRetry={retry} />
+
+  if (history.length === 0) {
+    return (
+      <EmptyState
+        icon={CalendarDays}
+        title="No past attendance yet"
+        description="Days on which somebody was marked are listed here from the next day."
+      />
+    )
+  }
 
   const columns = [
     { key: 'day', header: 'Date', render: (row) => formatDay(row.day) },

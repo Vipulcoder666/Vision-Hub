@@ -16,12 +16,14 @@ export function mergeMarks(savedMarks, newMarks) {
   return [...savedMarks, ...newMarks.filter((mark) => !savedIds.has(mark.employeeId))]
 }
 
+export const getRate = (present, total) => (total > 0 ? present / total : 0)
+
 export function summariseAttendance(records) {
   const present = records.filter((record) => record.status === 'present').length
   return {
     total: records.length,
     present,
     absent: records.length - present,
-    rate: records.length ? present / records.length : 0,
+    rate: getRate(present, records.length),
   }
 }

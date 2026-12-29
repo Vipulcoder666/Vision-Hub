@@ -16,7 +16,7 @@ export default function RecognitionStats({ result }) {
       />
       <StatCard label="In frame" value={result?.peopleInFrame ?? NO_VALUE} />
       <StatCard label="Unknown people" value={result?.unknownPeople ?? NO_VALUE} />
-      <StatCard label="FPS" value={result?.framesPerSecond ?? NO_VALUE} />
+      <StatCard label="AI FPS" value={result?.framesPerSecond ?? NO_VALUE} />
     </StatGrid>
   )
 }

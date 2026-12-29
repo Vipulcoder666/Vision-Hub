@@ -13,9 +13,7 @@ export default function SafetyCapStats({ result }) {
       <StatCard
         label="People detected"
         value={result ? formatNumber(getTotalPeople(result)) : NO_VALUE}
-        note={
-          result && `${formatPercent(result.confidence)} confidence, ${result.framesPerSecond} FPS`
-        }
+        note={result?.confidence && `${formatPercent(result.confidence)} confidence`}
       />
       <StatCard label="Wearing helmet" value={result ? formatNumber(result.withHelmet) : NO_VALUE} />
       <StatCard

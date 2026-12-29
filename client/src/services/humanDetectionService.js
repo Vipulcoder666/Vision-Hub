@@ -1,4 +1,6 @@
-import { openDetectionSocket } from '@/services/aiService'
+import { openDetectionSocket, requestJson } from '@/services/aiService'
 
-/** Results: `{ boxes, frameWidth, frameHeight, peopleInFrame, totalPeople, confidence, framesPerSecond }`. */
+export const getHumanDetectionHistory = () => requestJson('/sessions/human-detection')
+
+/** Results: `{ boxes, peopleInFrame, totalPeople, confidence, framesPerSecond }`. */
 export const subscribeToHumanDetection = (session) => openDetectionSocket('human-detection', session)

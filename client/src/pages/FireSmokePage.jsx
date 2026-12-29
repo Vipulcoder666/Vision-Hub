@@ -35,25 +35,21 @@ const ALERT_COLUMNS = [
   },
 ]
 
-const withSource = (alerts, sourceLabel) => alerts.map((alert) => ({ ...alert, sourceLabel }))
+const NO_ALERTS = []
 
 export default function FireSmokePage() {
-  const [savedAlerts, setSavedAlerts] = useState([])
-  const session = useDetectionSession(subscribeToFireSmoke)
+  const [savedAlerts, setSavedAlerts] = useState(NO_ALERTS)
+  const session = useDetectionSession(subscribeToFireSmoke, { onInterrupted: stopDetection })
   const { isRunning, result, start, stop } = session
   const videoSource = useVideoSource({ onDisconnect: stopDetection })
 
-  const liveAlerts =
-    isRunning && result ? withSource(result.alerts, videoSource.source?.label) : []
+  const liveAlerts = isRunning && result ? result.alerts : NO_ALERTS
   const latestAlert = liveAlerts[0]
 
   function stopDetection() {
     const summary = stop()
     if (!summary?.result) return
-    setSavedAlerts((alerts) => [
-      ...withSource(summary.result.alerts, summary.sourceLabel),
-      ...alerts,
-    ])
+    setSavedAlerts((alerts) => [...summary.result.alerts, ...alerts])
   }
 
   return (
@@ -63,7 +59,6 @@ export default function FireSmokePage() {
       <div className="mt-8">
         <DetectionWorkspace
           videoSource={videoSource}
-          isDemo
           session={session}
           onStart={() => start(videoSource.source)}
           onStop={stopDetection}
@@ -71,19 +66,15 @@ export default function FireSmokePage() {
       </div>
 
       <section aria-labelledby="status-heading" className="mt-10">
-        <SectionHeading id="status-heading" title="Current status" note="Demo data" />
+        <SectionHeading id="status-heading" title="Current status" />
         <FireSmokeStats result={result} isRunning={isRunning} />
         <p role="alert" className="sr-only">
-          {latestAlert && `Demo alert: ${HAZARDS[latestAlert.type].label} detected`}
+          {latestAlert && `Alert: ${HAZARDS[latestAlert.type].label} detected`}
         </p>
       </section>
 
       <section aria-labelledby="alerts-heading" className="mt-10">
-        <SectionHeading
-          id="alerts-heading"
-          title="Alert history"
-          note="Demo data. New alerts are cleared when you leave this page."
-        />
+        <SectionHeading id="alerts-heading" title="Alert history" />
         <HistoryTable
           caption="Alert history"
           columns={ALERT_COLUMNS}

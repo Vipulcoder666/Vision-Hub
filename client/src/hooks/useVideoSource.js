@@ -49,7 +49,11 @@ export function useVideoSource({ initialType = 'webcam', onDisconnect }) {
     setIsConnecting(true)
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+      const stream = await navigator.mediaDevices.getUserMedia({
+        // Recognising faces needs more detail than the usual 640 px.
+        video: { width: { ideal: 1280 } },
+        audio: false,
+      })
 
       if (request !== requestRef.current) {
         stopStream(stream)

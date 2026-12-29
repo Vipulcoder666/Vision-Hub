@@ -9,7 +9,7 @@ export default function ActivityTimeline({ events }) {
       <EmptyState
         icon={Inbox}
         title="No activity yet"
-        description="Sessions, alerts and exports will be listed here."
+        description="Detection sessions and alerts are listed here."
       />
     )
   }
@@ -28,7 +28,7 @@ export default function ActivityTimeline({ events }) {
               strokeWidth={1.75}
             />
             <div className="min-w-0 flex-1">
-              <p className="text-sm">
+              <p className="text-sm wrap-anywhere">
                 {event.isAlert && <span className="font-medium text-danger">Alert: </span>}
                 {event.message}
               </p>

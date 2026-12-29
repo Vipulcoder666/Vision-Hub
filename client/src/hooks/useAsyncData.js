@@ -25,5 +25,8 @@ export function useAsyncData(load) {
     setAttempt((count) => count + 1)
   }
 
-  return { ...state, retry }
+  /** Loads again while the current data stays on screen. */
+  const refresh = () => setAttempt((count) => count + 1)
+
+  return { ...state, retry, refresh }
 }

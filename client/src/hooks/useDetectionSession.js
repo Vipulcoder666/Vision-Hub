@@ -4,8 +4,8 @@ import { drawFrame } from '@/utils/videoFrame'
 /**
  * Runs one detection session at a time.
  *
- * `subscribe(session)` must start sending results to `session.onResult` and return a function that
- * stops them. Live services also use `onStatus`, `onFrame` (CCTV pictures) and `onError`.
+ * `subscribe(session)` starts it and returns a function that stops it. It reports through
+ * `onStatus`, `onResult`, `onFrame` (CCTV pictures) and `onError`.
  * `onInterrupted` runs when a session fails by itself, and should stop it like the Stop button.
  */
 export function useDetectionSession(subscribe, { onInterrupted } = {}) {
@@ -61,7 +61,7 @@ export function useDetectionSession(subscribe, { onInterrupted } = {}) {
     setIsRunning(false)
 
     return {
-      id: crypto.randomUUID(),
+      id: session.lastResult?.sessionId,
       sourceLabel: session.sourceLabel,
       startedAt: session.startedAt.toISOString(),
       durationSeconds: Math.round((Date.now() - session.startedAt) / 1000),

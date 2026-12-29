@@ -1,59 +1,24 @@
-import { createMockAttendance, mockEmployees, mockRecognitionFrames } from '@/mocks/attendance'
-import { mockResponse, replayFrames } from '@/services/mockResponse'
-import { summariseAttendance } from '@/utils/attendance'
-import { getDaysAgo } from '@/utils/date'
-import { formatTime } from '@/utils/format'
+import { openDetectionSocket, requestJson } from '@/services/aiService'
+import { getRate } from '@/utils/attendance'
 
-const RESULT_INTERVAL_MS = 1500
-const HISTORY_LENGTH = 10
+/** Every employee enrolled by that day, with the time they were marked. */
+export const getAttendance = (day) => requestJson(`/attendance?day=${day}`)
 
-/** The mock data covers this many days, including today. */
-export const ATTENDANCE_RANGE_DAYS = 30
-
-/** Today starts with nobody marked. A recognition session fills it in. */
-export function getAttendance(day) {
-  const isToday = day === getDaysAgo(0)
-  return mockResponse(
-    isToday
-      ? mockEmployees.map((employee) => ({ ...employee, status: 'notMarked' }))
-      : createMockAttendance(day),
-  )
-}
-
-/** Finished working days, most recent first. */
-export function getAttendanceHistory() {
-  const history = Array.from({ length: ATTENDANCE_RANGE_DAYS - 1 }, (_, index) =>
-    getDaysAgo(index + 1),
-  )
-    .map((day) => ({ id: day, day, ...summariseAttendance(createMockAttendance(day)) }))
-    .filter((entry) => entry.total > 0)
-    .slice(0, HISTORY_LENGTH)
-
-  return mockResponse(history)
+/** Past days on which somebody was marked, most recent first. */
+export async function getAttendanceHistory() {
+  const history = await requestJson('/attendance/history')
+  return history.map(({ day, present, total }) => ({
+    id: day,
+    day,
+    present,
+    total,
+    absent: total - present,
+    rate: getRate(present, total),
+  }))
 }
 
 /**
- * Replays mock recognitions on a timer. A WebSocket subscription can replace this with the same
- * shape. `marks` holds each recognised employee once, at the time they were first seen.
+ * Results: `{ boxes, peopleInFrame, unknownPeople, marks, isSaved, framesPerSecond }`.
+ * `marks` holds each recognised employee once. Recorded videos are never saved as attendance.
  */
-export function subscribeToAttendance({ onResult }) {
-  const marks = new Map()
-  const unknownPeople = new Set()
-
-  return replayFrames(mockRecognitionFrames, RESULT_INTERVAL_MS, (frame) => {
-    const { employeeId, unknownPersonId, confidence, peopleInFrame, framesPerSecond } = frame
-
-    if (unknownPersonId) unknownPeople.add(unknownPersonId)
-    if (employeeId && !marks.has(employeeId)) {
-      const { name } = mockEmployees.find((employee) => employee.id === employeeId)
-      marks.set(employeeId, { employeeId, name, confidence, markedAt: formatTime(new Date()) })
-    }
-
-    onResult({
-      peopleInFrame,
-      framesPerSecond,
-      unknownPeople: unknownPeople.size,
-      marks: [...marks.values()],
-    })
-  })
-}
+export const subscribeToAttendance = (session) => openDetectionSocket('attendance', session)

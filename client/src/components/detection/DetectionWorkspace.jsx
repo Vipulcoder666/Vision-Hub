@@ -2,26 +2,19 @@ import CameraSourceSelector from '@/components/detection/CameraSourceSelector'
 import DetectionControls from '@/components/detection/DetectionControls'
 import VideoPreview from '@/components/detection/VideoPreview'
 
-function getHint({ isDemo, canStart, isRunning, source }) {
-  if (isRunning) {
-    return isDemo
-      ? 'Demo results are playing. They are not calculated from this video.'
-      : 'Video is processed by your detection service.'
-  }
+function getHint({ canStart, isRunning, source }) {
+  if (isRunning) return 'Video is processed on this computer.'
   if (!source) return 'Choose a video source to begin.'
   if (canStart) return `Ready: ${source.label}`
-  return isDemo
-    ? 'CCTV is not available in demo mode. Use a webcam or video to try it.'
-    : 'This is a sample camera. Enter the RTSP address of a real one to start.'
+  return 'This is a sample camera. Enter the RTSP address of a real one to start.'
 }
 
 /**
- * `session` comes from useDetectionSession. `isDemo` marks projects that still replay mock results.
- * `taskName` completes the button labels, as in "Start detection".
+ * `session` comes from useDetectionSession. `taskName` completes the button labels, as in
+ * "Start detection".
  */
 export default function DetectionWorkspace({
   taskName = 'detection',
-  isDemo = false,
   videoSource,
   session,
   onStart,
@@ -29,7 +22,7 @@ export default function DetectionWorkspace({
 }) {
   const { source } = videoSource
   const { isRunning, error, mediaRef } = session
-  const canStart = Boolean(source) && (source.type !== 'cctv' || (!isDemo && Boolean(source.url)))
+  const canStart = Boolean(source) && (source.type !== 'cctv' || Boolean(source.url))
 
   function handlePlaybackError() {
     onStop()
@@ -54,7 +47,7 @@ export default function DetectionWorkspace({
           taskName={taskName}
           isRunning={isRunning}
           canStart={canStart}
-          hint={getHint({ isDemo, canStart, isRunning, source })}
+          hint={getHint({ canStart, isRunning, source })}
           onStart={onStart}
           onStop={onStop}
         />

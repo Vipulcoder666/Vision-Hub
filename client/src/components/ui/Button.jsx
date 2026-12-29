@@ -1,5 +1,6 @@
 const VARIANT_CLASSES = {
   primary: 'bg-accent text-on-accent hover:bg-accent-hover',
+  danger: 'bg-danger text-on-accent hover:bg-danger/85',
   secondary: 'border border-line-strong text-ink hover:bg-raised',
 }
 

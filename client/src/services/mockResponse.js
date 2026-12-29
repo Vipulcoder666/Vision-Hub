@@ -6,15 +6,3 @@ export function mockResponse(data) {
     setTimeout(() => resolve(structuredClone(data)), MOCK_LATENCY_MS)
   })
 }
-
-/** Loops through mock frames on a timer, like a live feed. Returns a function that stops it. */
-export function replayFrames(frames, intervalMs, onFrame) {
-  let frameIndex = 0
-
-  const timer = setInterval(() => {
-    onFrame(frames[frameIndex % frames.length])
-    frameIndex += 1
-  }, intervalMs)
-
-  return () => clearInterval(timer)
-}

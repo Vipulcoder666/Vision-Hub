@@ -6,7 +6,6 @@ function SidebarLink({ to, icon: Icon, label, number, onNavigate }) {
   return (
     <NavLink
       to={to}
-      end
       onClick={onNavigate}
       className={({ isActive }) =>
         `group flex h-9 items-center gap-3 rounded px-2.5 text-sm transition-colors ${

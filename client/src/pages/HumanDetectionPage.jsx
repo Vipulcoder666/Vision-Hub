@@ -1,16 +1,14 @@
-import { History } from 'lucide-react'
 import { useState } from 'react'
 import DetectionWorkspace from '@/components/detection/DetectionWorkspace'
+import HistoryTable from '@/components/detection/HistoryTable'
 import HumanDetectionStats from '@/components/detection/HumanDetectionStats'
-import DataTable from '@/components/ui/DataTable'
-import EmptyState from '@/components/ui/EmptyState'
 import ProjectHeader from '@/components/ui/ProjectHeader'
 import SectionHeading from '@/components/ui/SectionHeading'
 import { DURATION_COLUMN, SOURCE_COLUMN, STARTED_COLUMN } from '@/constants/historyColumns'
 import { getProject } from '@/constants/projects'
 import { useDetectionSession } from '@/hooks/useDetectionSession'
 import { useVideoSource } from '@/hooks/useVideoSource'
-import { subscribeToHumanDetection } from '@/services/humanDetectionService'
+import { getHumanDetectionHistory, subscribeToHumanDetection } from '@/services/humanDetectionService'
 import { formatNumber } from '@/utils/format'
 
 const project = getProject('human-detection')
@@ -68,25 +66,14 @@ export default function HumanDetectionPage() {
       </section>
 
       <section aria-labelledby="history-heading" className="mt-10">
-        <SectionHeading
-          id="history-heading"
-          title="Detection history"
-          note="Cleared when you leave this page"
+        <SectionHeading id="history-heading" title="Detection history" />
+        <HistoryTable
+          caption="Detection history"
+          columns={HISTORY_COLUMNS}
+          loadRows={getHumanDetectionHistory}
+          newRows={finishedSessions}
+          emptyTitle="No sessions yet"
         />
-        <div className="rounded-md border border-line bg-surface">
-          <DataTable
-            caption="Detection history"
-            columns={HISTORY_COLUMNS}
-            rows={finishedSessions}
-            emptyState={
-              <EmptyState
-                icon={History}
-                title="No sessions yet"
-                description="Finished detection sessions are listed here."
-              />
-            }
-          />
-        </div>
       </section>
     </>
   )

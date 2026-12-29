@@ -34,7 +34,7 @@ export default function DashboardPage() {
 
       {status === 'success' && (
         <section aria-labelledby="activity-heading" className="mt-10">
-          <SectionHeading id="activity-heading" title="Recent activity" note="Demo data" />
+          <SectionHeading id="activity-heading" title="Recent activity" />
           <div className="rounded-md border border-line bg-surface">
             <ActivityTimeline events={overview.activity} />
           </div>

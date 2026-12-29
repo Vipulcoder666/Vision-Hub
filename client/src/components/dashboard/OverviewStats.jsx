@@ -7,8 +7,8 @@ export default function OverviewStats({ activeSessions, totalDetections }) {
   return (
     <StatGrid columns={3}>
       <StatCard label="Available projects" value={PROJECTS.length} />
-      <StatCard label="Active sessions" value={formatNumber(activeSessions)} note="Demo data" />
-      <StatCard label="Total detections" value={formatNumber(totalDetections)} note="Demo data" />
+      <StatCard label="Active sessions" value={formatNumber(activeSessions)} />
+      <StatCard label="Total detections" value={formatNumber(totalDetections)} />
     </StatGrid>
   )
 }

@@ -1,7 +1,8 @@
-import { CalendarOff } from 'lucide-react'
+import { CalendarOff, Users } from 'lucide-react'
 import { useCallback } from 'react'
 import ExportReportButton from '@/components/attendance/ExportReportButton'
 import DataTable from '@/components/ui/DataTable'
+import EmployeesLink from '@/components/employees/EmployeesLink'
 import EmptyState from '@/components/ui/EmptyState'
 import ErrorState from '@/components/ui/ErrorState'
 import LoadingState from '@/components/ui/LoadingState'
@@ -12,7 +13,7 @@ import { ATTENDANCE_STATUS } from '@/constants/attendance'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { getAttendance } from '@/services/attendanceService'
 import { applyMarks, summariseAttendance } from '@/utils/attendance'
-import { formatDay, formatPercent } from '@/utils/format'
+import { formatDay, formatPercent, formatTime } from '@/utils/format'
 
 const NO_VALUE = '–'
 
@@ -27,7 +28,11 @@ const COLUMNS = [
       return <StatusBadge tone={tone}>{label}</StatusBadge>
     },
   },
-  { key: 'markedAt', header: 'Marked at' },
+  {
+    key: 'markedAt',
+    header: 'Marked at',
+    render: (row) => (row.markedAt ? formatTime(new Date(row.markedAt)) : NO_VALUE),
+  },
   {
     key: 'confidence',
     header: 'Confidence',
@@ -51,9 +56,14 @@ export default function AttendanceDay({ day, isToday, marks }) {
     return (
       <Panel>
         <EmptyState
-          icon={CalendarOff}
-          title={`No attendance for ${formatDay(day)}`}
-          description="Sundays are not working days. Choose another date."
+          icon={isToday ? Users : CalendarOff}
+          title={isToday ? 'No employees yet' : `No attendance for ${formatDay(day)}`}
+          description={
+            isToday
+              ? 'Add employees with their photos, so the camera can recognise them.'
+              : 'No employees were added by this date.'
+          }
+          action={isToday && <EmployeesLink />}
         />
       </Panel>
     )

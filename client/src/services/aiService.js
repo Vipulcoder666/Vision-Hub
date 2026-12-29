@@ -4,9 +4,41 @@ const SERVICE_URL = import.meta.env.VITE_AI_SERVICE_URL ?? 'http://127.0.0.1:800
 const SOCKET_URL = SERVICE_URL.replace(/^http/, 'ws')
 const FRAME_RETRY_MS = 200
 
+const OFFLINE_MESSAGE =
+  'The AI service is not running. Start it from the ai-services folder with: python -m app'
+
+export const getServiceUrl = (path) => `${SERVICE_URL}${path}`
+
+/** The message is ready to show. `rejected` lists photos that could not be used. */
+export class ServiceError extends Error {
+  constructor(message, rejected = []) {
+    super(message)
+    this.rejected = rejected
+  }
+}
+
+export async function requestJson(path, options) {
+  let response
+  try {
+    response = await fetch(getServiceUrl(path), options)
+  } catch {
+    throw new ServiceError(OFFLINE_MESSAGE)
+  }
+  if (response.status === 204) return null
+
+  const body = await response.json().catch(() => null)
+  if (!response.ok) {
+    throw new ServiceError(
+      body?.detail?.message ?? 'The AI service could not complete this request.',
+      body?.detail?.rejected,
+    )
+  }
+  return body
+}
+
 export async function isAiServiceOnline() {
   try {
-    const response = await fetch(`${SERVICE_URL}/health`, { signal: AbortSignal.timeout(3000) })
+    const response = await fetch(getServiceUrl('/health'), { signal: AbortSignal.timeout(3000) })
     return response.ok
   } catch {
     return false
@@ -28,6 +60,7 @@ export function openDetectionSocket(
   let isConnected = false
   let isClosed = false
   let frameIntervalMs = 0
+  let frameWidth = 0
   let frameSentAt = 0
   let frameTimer = null
 
@@ -45,7 +78,7 @@ export function openDetectionSocket(
 
   async function sendFrame() {
     const startedAt = performance.now()
-    const frame = await captureFrame(mediaRef.current)
+    const frame = await captureFrame(mediaRef.current, frameWidth)
     if (isClosed) return
 
     if (!frame) {
@@ -60,6 +93,7 @@ export function openDetectionSocket(
     switch (message.type) {
       case 'ready':
         frameIntervalMs = message.intervalMs
+        frameWidth = message.frameWidth
         onStatus('live')
         sendFrame()
         break
@@ -84,7 +118,10 @@ export function openDetectionSocket(
     socket.send(
       JSON.stringify({
         type: 'start',
-        source: source.type === 'cctv' ? { type: 'cctv', url: source.url } : { type: 'browser' },
+        source:
+          source.type === 'cctv'
+            ? { type: 'cctv', label: source.label, url: source.url }
+            : { type: 'browser', label: source.label, isRecording: source.type === 'upload' },
       }),
     )
   }
@@ -96,8 +133,8 @@ export function openDetectionSocket(
   socket.onclose = () =>
     fail(
       isConnected
-        ? 'The connection to the detection service was lost.'
-        : 'The detection service is not running. Start it from the ai-services folder with: python -m app',
+        ? 'The connection to the AI service was lost.'
+        : OFFLINE_MESSAGE,
     )
 
   return close

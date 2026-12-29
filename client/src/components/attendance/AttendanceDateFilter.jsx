@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { formatDay } from '@/utils/format'
 
-export default function AttendanceDateFilter({ inputRef, day, min, max, onChange }) {
-  // Holds what is being typed while it is incomplete or out of range.
+export default function AttendanceDateFilter({ inputRef, day, max, onChange }) {
+  // Holds what is being typed while it is incomplete or in the future.
   const [draft, setDraft] = useState(null)
   const [previousDay, setPreviousDay] = useState(day)
 
@@ -14,7 +14,7 @@ export default function AttendanceDateFilter({ inputRef, day, min, max, onChange
 
   function handleChange(event) {
     const { value } = event.target
-    const isValid = value >= min && value <= max
+    const isValid = value !== '' && value <= max
     setDraft(isValid ? null : value)
     if (isValid) onChange(value)
   }
@@ -29,7 +29,6 @@ export default function AttendanceDateFilter({ inputRef, day, min, max, onChange
         id="attendance-date"
         type="date"
         value={draft ?? day}
-        min={min}
         max={max}
         onChange={handleChange}
         aria-invalid={draft !== null}
@@ -38,7 +37,7 @@ export default function AttendanceDateFilter({ inputRef, day, min, max, onChange
       />
       {draft !== null && (
         <p id="attendance-date-error" role="alert" className="mt-1.5 text-sm text-danger">
-          Choose a date from {formatDay(min)} to {formatDay(max)}.
+          Choose a date up to {formatDay(max)}.
         </p>
       )}
     </div>

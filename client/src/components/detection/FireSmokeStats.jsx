@@ -13,7 +13,7 @@ export default function FireSmokeStats({ result, isRunning }) {
       <HazardCard label="Fire" result={current} confidence={current?.fireConfidence} />
       <HazardCard label="Smoke" result={current} confidence={current?.smokeConfidence} />
       <StatCard label="Session alerts" value={result?.alerts.length ?? NO_VALUE} />
-      <StatCard label="FPS" value={current?.framesPerSecond ?? NO_VALUE} />
+      <StatCard label="AI FPS" value={current?.framesPerSecond ?? NO_VALUE} />
     </StatGrid>
   )
 }

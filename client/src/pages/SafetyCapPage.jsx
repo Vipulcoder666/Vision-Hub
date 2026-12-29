@@ -29,13 +29,16 @@ const HISTORY_COLUMNS = [
     key: 'compliance',
     header: 'Compliance',
     align: 'right',
-    render: (row) => formatPercent(getCompliance(row)),
+    render: (row) => {
+      const compliance = getCompliance(row)
+      return compliance === null ? '–' : formatPercent(compliance)
+    },
   },
 ]
 
 export default function SafetyCapPage() {
   const [finishedSessions, setFinishedSessions] = useState([])
-  const session = useDetectionSession(subscribeToSafetyCap)
+  const session = useDetectionSession(subscribeToSafetyCap, { onInterrupted: stopDetection })
   const { isRunning, result, start, stop } = session
   const videoSource = useVideoSource({ onDisconnect: stopDetection })
 
@@ -55,7 +58,6 @@ export default function SafetyCapPage() {
       <div className="mt-8">
         <DetectionWorkspace
           videoSource={videoSource}
-          isDemo
           session={session}
           onStart={() => start(videoSource.source)}
           onStop={stopDetection}
@@ -66,17 +68,13 @@ export default function SafetyCapPage() {
         <SectionHeading
           id="results-heading"
           title="Results"
-          note={result && !isRunning ? 'Demo data from the last session' : 'Demo data'}
+          note={result && !isRunning ? 'From the last session' : undefined}
         />
         <SafetyCapStats result={result} />
       </section>
 
       <section aria-labelledby="history-heading" className="mt-10">
-        <SectionHeading
-          id="history-heading"
-          title="Detection history"
-          note="Demo data. New sessions are cleared when you leave this page."
-        />
+        <SectionHeading id="history-heading" title="Detection history" />
         <HistoryTable
           caption="Detection history"
           columns={HISTORY_COLUMNS}

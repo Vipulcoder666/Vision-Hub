@@ -4,17 +4,23 @@ import AttendanceDay from '@/components/attendance/AttendanceDay'
 import AttendanceHistory from '@/components/attendance/AttendanceHistory'
 import RecognitionStats from '@/components/attendance/RecognitionStats'
 import DetectionWorkspace from '@/components/detection/DetectionWorkspace'
+import EmployeesLink from '@/components/employees/EmployeesLink'
 import ProjectHeader from '@/components/ui/ProjectHeader'
 import SectionHeading from '@/components/ui/SectionHeading'
 import { getProject } from '@/constants/projects'
 import { useDetectionSession } from '@/hooks/useDetectionSession'
 import { useVideoSource } from '@/hooks/useVideoSource'
-import { ATTENDANCE_RANGE_DAYS, subscribeToAttendance } from '@/services/attendanceService'
+import { subscribeToAttendance } from '@/services/attendanceService'
 import { mergeMarks } from '@/utils/attendance'
 import { getDaysAgo } from '@/utils/date'
 
 const project = getProject('attendance')
 const NO_MARKS = []
+
+function getRecognitionNote(result, isRunning) {
+  if (result && !result.isSaved) return 'Test with a recorded video. Attendance is not saved.'
+  return result && !isRunning ? 'From the last session' : undefined
+}
 
 export default function AttendancePage() {
   const today = getDaysAgo(0)
@@ -22,12 +28,12 @@ export default function AttendancePage() {
   const [savedMarks, setSavedMarks] = useState(NO_MARKS)
   const dateInputRef = useRef(null)
 
-  const session = useDetectionSession(subscribeToAttendance)
+  const session = useDetectionSession(subscribeToAttendance, { onInterrupted: stopSession })
   const { isRunning, result, start, stop } = session
   const videoSource = useVideoSource({ initialType: 'cctv', onDisconnect: stopSession })
 
-  const withSource = (marks, sourceLabel) => marks.map((mark) => ({ ...mark, sourceLabel }))
-  const liveMarks = isRunning && result ? withSource(result.marks, videoSource.source?.label) : NO_MARKS
+  // Recorded videos only test recognition, so their marks are not attendance.
+  const liveMarks = isRunning && result?.isSaved ? result.marks : NO_MARKS
   const isToday = day === today
 
   function startSession() {
@@ -37,10 +43,8 @@ export default function AttendancePage() {
 
   function stopSession() {
     const summary = stop()
-    if (!summary?.result) return
-    setSavedMarks((marks) =>
-      mergeMarks(marks, withSource(summary.result.marks, summary.sourceLabel)),
-    )
+    if (!summary?.result?.isSaved) return
+    setSavedMarks((marks) => mergeMarks(marks, summary.result.marks))
   }
 
   function showDayFromHistory(selectedDay) {
@@ -51,13 +55,12 @@ export default function AttendancePage() {
 
   return (
     <>
-      <ProjectHeader project={project} />
+      <ProjectHeader project={project} action={<EmployeesLink />} />
 
       <div className="mt-8">
         <DetectionWorkspace
           taskName="attendance"
           videoSource={videoSource}
-          isDemo
           session={session}
           onStart={startSession}
           onStop={stopSession}
@@ -68,7 +71,7 @@ export default function AttendancePage() {
         <SectionHeading
           id="recognition-heading"
           title="Live recognition"
-          note={result && !isRunning ? 'Demo data from the last session' : 'Demo data'}
+          note={getRecognitionNote(result, isRunning)}
         />
         <RecognitionStats result={result} />
       </section>
@@ -77,16 +80,10 @@ export default function AttendancePage() {
         <SectionHeading
           id="attendance-heading"
           title={isToday ? "Today's attendance" : 'Attendance'}
-          note={
-            isToday
-              ? 'Demo data. Marks are cleared when you leave this page.'
-              : 'Demo data'
-          }
           action={
             <AttendanceDateFilter
               inputRef={dateInputRef}
               day={day}
-              min={getDaysAgo(ATTENDANCE_RANGE_DAYS - 1)}
               max={today}
               onChange={setDay}
             />
@@ -104,7 +101,7 @@ export default function AttendancePage() {
         <SectionHeading
           id="attendance-history-heading"
           title="Attendance history"
-          note="Demo data for the previous 10 working days"
+          note="Last 10 days with attendance"
         />
         <div className="rounded-md border border-line bg-surface">
           <AttendanceHistory onSelectDay={showDayFromHistory} />
