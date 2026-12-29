@@ -1,1 +1,71 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/ibm-plex-sans';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+
+@theme {
+  /* Drop Tailwind's default palette so only the tokens below can be used. */
+  --color-*: initial;
+
+  --color-canvas: #0e1113;
+  --color-surface: #14181b;
+  --color-raised: #1b2024;
+  --color-line: #262d32;
+  --color-line-strong: #3f4a52;
+
+  --color-ink: #e9edef;
+  --color-muted: #9ba6ad;
+  --color-subtle: #84909a;
+
+  --color-accent: #7aa7ff;
+  --color-accent-hover: #9abcff;
+  --color-on-accent: #0b1530;
+
+  /* Reserved for state. Never use these as decoration. */
+  --color-success: #5cc08a;
+  --color-warning: #e0ac4f;
+  --color-danger: #ee7468;
+
+  --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Bounding-box corners, drawn in the element's current text colour. */
+@utility corner-frame {
+  --corner: 7px;
+  --stroke: 1.5px;
+  background:
+    linear-gradient(currentColor 0 0) 0 0 / var(--corner) var(--stroke),
+    linear-gradient(currentColor 0 0) 0 0 / var(--stroke) var(--corner),
+    linear-gradient(currentColor 0 0) 100% 0 / var(--corner) var(--stroke),
+    linear-gradient(currentColor 0 0) 100% 0 / var(--stroke) var(--corner),
+    linear-gradient(currentColor 0 0) 0 100% / var(--corner) var(--stroke),
+    linear-gradient(currentColor 0 0) 0 100% / var(--stroke) var(--corner),
+    linear-gradient(currentColor 0 0) 100% 100% / var(--corner) var(--stroke),
+    linear-gradient(currentColor 0 0) 100% 100% / var(--stroke) var(--corner);
+  background-repeat: no-repeat;
+}
