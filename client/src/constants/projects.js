@@ -36,7 +36,7 @@ export const PROJECTS = [
     name: 'Safety Cap Detection',
     description: 'Check whether people on site are wearing helmets.',
     icon: HardHat,
-    status: PROJECT_STATUS.inDevelopment,
+    status: PROJECT_STATUS.demo,
   },
   {
     slug: 'onvif-discovery',

@@ -7,6 +7,7 @@ import HumanDetectionPage from '@/pages/HumanDetectionPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import ProjectPage from '@/pages/ProjectPage'
 import RouteErrorPage from '@/pages/RouteErrorPage'
+import SafetyCapPage from '@/pages/SafetyCapPage'
 
 export const router = createBrowserRouter([
   {
@@ -17,6 +18,7 @@ export const router = createBrowserRouter([
       { path: 'projects/human-detection', element: <HumanDetectionPage /> },
       { path: 'projects/attendance', element: <AttendancePage /> },
       { path: 'projects/fire-smoke-detection', element: <FireSmokePage /> },
+      { path: 'projects/safety-cap-detection', element: <SafetyCapPage /> },
       { path: 'projects/:slug', element: <ProjectPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
