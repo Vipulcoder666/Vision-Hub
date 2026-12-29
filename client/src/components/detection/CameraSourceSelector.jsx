@@ -1,4 +1,5 @@
 import CctvSourceForm from '@/components/detection/CctvSourceForm'
+import OnvifSourcePicker from '@/components/detection/OnvifSourcePicker'
 import VideoUploadField from '@/components/detection/VideoUploadField'
 import Button from '@/components/ui/Button'
 import { VIDEO_SOURCES } from '@/constants/videoSources'
@@ -52,6 +53,10 @@ export default function CameraSourceSelector({ videoSource, disabled }) {
         {selectedType === 'cctv' && <CctvSourceForm onSubmit={videoSource.selectCctv} />}
         {selectedType === 'upload' && (
           <VideoUploadField fileName={source?.label} onSelect={videoSource.selectFile} />
+        )}
+
+        {selectedType === 'onvif' && (
+          <OnvifSourcePicker selectedLabel={source?.label} onSelect={videoSource.selectCctv} />
         )}
 
         {error && (
