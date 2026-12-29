@@ -86,8 +86,7 @@ export function useVideoSource({ initialType = 'webcam', onDisconnect }) {
     setSource({ type: 'upload', url, label: file.name })
   }
 
-  /** Sample cameras from demo discovery have no `url`, so they can be chosen but not started. */
-  function selectCctv({ label, url = null }) {
+  function selectCctv({ label, url }) {
     clear()
     setSource({ type: 'cctv', label, url })
   }

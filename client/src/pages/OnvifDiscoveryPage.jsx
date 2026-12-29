@@ -1,130 +1,83 @@
 import { Cctv } from 'lucide-react'
-import { useState } from 'react'
-import HistoryTable from '@/components/detection/HistoryTable'
-import CameraDetailsModal from '@/components/onvif/CameraDetailsModal'
-import DiscoveryPanel from '@/components/onvif/DiscoveryPanel'
-import DataTable from '@/components/ui/DataTable'
+import { useRef, useState } from 'react'
+import DeviceProblems from '@/components/onvif/DeviceProblems'
+import LiveView from '@/components/onvif/LiveView'
+import ScanForm from '@/components/onvif/ScanForm'
+import StreamTable from '@/components/onvif/StreamTable'
 import EmptyState from '@/components/ui/EmptyState'
 import ProjectHeader from '@/components/ui/ProjectHeader'
 import SectionHeading from '@/components/ui/SectionHeading'
-import StatCard from '@/components/ui/StatCard'
-import StatGrid from '@/components/ui/StatGrid'
-import StatusBadge from '@/components/ui/StatusBadge'
-import { CAMERA_STATUS } from '@/constants/cameraStatus'
-import { DURATION_COLUMN, STARTED_COLUMN } from '@/constants/historyColumns'
 import { getProject } from '@/constants/projects'
 import { useCameraDiscovery } from '@/hooks/useCameraDiscovery'
-import { getScanHistory } from '@/services/onvifService'
+import { listCameras } from '@/utils/cameraStream'
 
 const project = getProject('onvif-discovery')
 
-const CAMERA_COLUMNS = [
-  { key: 'name', header: 'Device name' },
-  { key: 'ipAddress', header: 'IP address' },
-  { key: 'manufacturer', header: 'Manufacturer' },
-  { key: 'model', header: 'Model' },
-  {
-    key: 'status',
-    header: 'Status',
-    render: ({ status }) => (
-      <StatusBadge tone={CAMERA_STATUS[status].tone}>{CAMERA_STATUS[status].label}</StatusBadge>
-    ),
-  },
-]
-
-const SCAN_COLUMNS = [
-  STARTED_COLUMN,
-  {
-    key: 'isComplete',
-    header: 'Result',
-    render: ({ isComplete }) => (isComplete ? 'Completed' : 'Stopped early'),
-  },
-  DURATION_COLUMN,
-  { key: 'camerasFound', header: 'Cameras', align: 'right' },
-]
-
 export default function OnvifDiscoveryPage() {
-  const [selectedCamera, setSelectedCamera] = useState(null)
-  const [finishedScans, setFinishedScans] = useState([])
-  const discovery = useCameraDiscovery({
-    onFinish: (scan) => setFinishedScans((scans) => [scan, ...scans]),
-  })
-  const { status, cameras } = discovery
+  const discovery = useCameraDiscovery()
+  const [view, setView] = useState(null)
+  const liveHeadingRef = useRef(null)
+  const { status, devices } = discovery
+  const cameras = listCameras(devices)
 
-  const countByStatus = (cameraStatus) =>
-    cameras.filter((camera) => camera.status === cameraStatus).length
-
-  const columns = [
-    ...CAMERA_COLUMNS,
-    {
-      key: 'details',
-      header: <span className="sr-only">Action</span>,
-      align: 'right',
-      render: (camera) => (
-        <button
-          type="button"
-          onClick={() => setSelectedCamera(camera)}
-          className="-mx-2 -my-1.5 rounded px-2 py-1.5 font-medium text-accent transition-colors hover:bg-raised hover:text-accent-hover"
-        >
-          Details<span className="sr-only"> for {camera.name}</span>
-        </button>
-      ),
-    },
-  ]
+  function showStream(camera, stream) {
+    setView({ type: 'one', camera, stream })
+    // The picture is above the table, so bring it into view.
+    liveHeadingRef.current.focus()
+  }
 
   return (
     <>
       <ProjectHeader project={project} />
 
       <div className="mt-8">
-        <DiscoveryPanel discovery={discovery} />
+        <ScanForm discovery={discovery} />
+        <DeviceProblems devices={devices} />
       </div>
 
-      <section aria-labelledby="cameras-heading" className="mt-10">
-        <SectionHeading id="cameras-heading" title="Discovered cameras" note="Demo data" />
-        <StatGrid columns={4}>
-          <StatCard label="Found" value={cameras.length} />
-          <StatCard label="Available" value={countByStatus('available')} />
-          <StatCard label="Login required" value={countByStatus('loginRequired')} />
-          <StatCard label="Unreachable" value={countByStatus('unreachable')} />
-        </StatGrid>
+      {devices.length === 0 && (
         <div className="mt-4 rounded-md border border-line bg-surface">
-          <DataTable
-            caption="Discovered cameras"
-            columns={columns}
-            rows={cameras}
-            emptyState={
-              <EmptyState
-                icon={Cctv}
-                title={status === 'scanning' ? 'Searching for cameras' : 'No cameras yet'}
-                description={
-                  status === 'scanning'
-                    ? 'Cameras appear here as they are found.'
-                    : 'Start discovery to list the sample cameras.'
-                }
-              />
-            }
-          />
+          {status === 'finished' ? (
+            <EmptyState
+              role="status"
+              icon={Cctv}
+              title="No ONVIF cameras found"
+              description="Check that you are on the cameras' network and that ONVIF is turned on in their settings. You can also enter the IP address of one camera."
+            />
+          ) : (
+            <EmptyState
+              icon={Cctv}
+              title="No cameras yet"
+              description="Start ONVIF to get the RTSP address of every camera on your network."
+            />
+          )}
         </div>
-      </section>
+      )}
 
-      <section aria-labelledby="scans-heading" className="mt-10">
-        <SectionHeading
-          id="scans-heading"
-          title="Scan history"
-          note="Demo data. New scans are cleared when you leave this page."
-        />
-        <HistoryTable
-          caption="Scan history"
-          columns={SCAN_COLUMNS}
-          loadRows={getScanHistory}
-          newRows={finishedScans}
-          emptyTitle="No scans yet"
-        />
-      </section>
+      {cameras.length > 0 && (
+        <>
+          <section aria-labelledby="live-heading" className="mt-10">
+            <div ref={liveHeadingRef} tabIndex={-1} className="scroll-mt-20 outline-none">
+              <SectionHeading
+                id="live-heading"
+                title="Live view"
+                note={`${cameras.length} ${cameras.length === 1 ? 'camera' : 'cameras'} found`}
+              />
+            </div>
+            <LiveView cameras={cameras} view={view} onChange={setView} />
+          </section>
 
-      {selectedCamera && (
-        <CameraDetailsModal camera={selectedCamera} onClose={() => setSelectedCamera(null)} />
+          <section aria-labelledby="streams-heading" className="mt-10">
+            <SectionHeading
+              id="streams-heading"
+              title="RTSP addresses"
+              note="Copy includes the camera's ID and password"
+            />
+            <div className="rounded-md border border-line bg-surface">
+              <StreamTable cameras={cameras} onView={showStream} />
+            </div>
+          </section>
+        </>
       )}
     </>
   )

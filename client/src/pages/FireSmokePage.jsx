@@ -58,6 +58,7 @@ export default function FireSmokePage() {
 
       <div className="mt-8">
         <DetectionWorkspace
+          minStreamWidth={960}
           videoSource={videoSource}
           session={session}
           onStart={() => start(videoSource.source)}

@@ -1,35 +1,42 @@
-import Button from '@/components/ui/Button'
+import { Link } from 'react-router-dom'
 import { useCameraDiscovery } from '@/hooks/useCameraDiscovery'
+import { addLogin, listCameras, pickStream } from '@/utils/cameraStream'
 
-export default function OnvifSourcePicker({ selectedLabel, onSelect }) {
-  const { status, cameras, start, stop } = useCameraDiscovery()
-  const isScanning = status === 'scanning'
+/** Lists the cameras found on the ONVIF page. `minStreamWidth` is the detail the project needs. */
+export default function OnvifSourcePicker({ selectedUrl, minStreamWidth, onSelect }) {
+  const { devices } = useCameraDiscovery()
+  const cameras = listCameras(devices).map((camera) => ({
+    ...camera,
+    url: addLogin(pickStream(camera.streams, minStreamWidth).url, camera.login),
+  }))
 
   return (
     <>
-      <Button variant="secondary" className="w-full" onClick={isScanning ? stop : start}>
-        {isScanning ? 'Stop search' : 'Find cameras'}
-      </Button>
-      {cameras.length > 0 && (
-        <ul aria-label="Discovered cameras" className="mt-3 space-y-1">
-          {cameras.map((camera) => (
-            <li key={camera.id}>
+      {cameras.length > 0 ? (
+        <ul aria-label="Discovered cameras" className="max-h-72 space-y-1 overflow-y-auto">
+          {cameras.map(({ id, name, ipAddress, url }) => (
+            <li key={id}>
               <button
                 type="button"
-                aria-pressed={selectedLabel === camera.name}
-                onClick={() => onSelect({ label: camera.name })}
+                aria-pressed={selectedUrl === url}
+                onClick={() => onSelect({ label: name, url })}
                 className="w-full rounded border border-transparent px-3 py-2 text-left text-sm transition-colors hover:bg-raised aria-pressed:border-line-strong aria-pressed:bg-raised"
               >
-                {camera.name}
-                <span className="block text-xs text-subtle">{camera.ipAddress}</span>
+                <span className="wrap-anywhere">{name}</span>
+                <span className="block text-xs text-subtle">{ipAddress}</span>
               </button>
             </li>
           ))}
         </ul>
+      ) : (
+        <p className="text-sm text-muted">Find your cameras first. They are then listed here.</p>
       )}
-      <p role="status" className="mt-2 text-xs text-subtle">
-        {isScanning ? 'Searching for sample cameras.' : 'Demo mode. Your network is not scanned.'}
-      </p>
+      <Link
+        to="/projects/onvif-discovery"
+        className="mt-3 flex h-9 items-center justify-center rounded border border-line-strong px-3.5 text-sm font-medium transition-colors hover:bg-raised"
+      >
+        {cameras.length > 0 ? 'Find more cameras' : 'Find cameras'}
+      </Link>
     </>
   )
 }

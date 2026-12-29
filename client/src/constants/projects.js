@@ -2,7 +2,6 @@ import { Flame, HardHat, PersonStanding, Radar, ScanFace } from 'lucide-react'
 
 export const PROJECT_STATUS = {
   live: { label: 'Live', tone: 'success' },
-  demo: { label: 'Demo', tone: 'accent' },
 }
 
 export const PROJECTS = [
@@ -42,9 +41,9 @@ export const PROJECTS = [
     slug: 'onvif-discovery',
     number: '05',
     name: 'ONVIF Camera Discovery',
-    description: 'Find ONVIF cameras on the local network.',
+    description: 'Find the RTSP addresses of your cameras and watch them live.',
     icon: Radar,
-    status: PROJECT_STATUS.demo,
+    status: PROJECT_STATUS.live,
   },
 ]
 

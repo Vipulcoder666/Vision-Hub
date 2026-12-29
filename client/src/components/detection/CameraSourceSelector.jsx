@@ -4,7 +4,7 @@ import VideoUploadField from '@/components/detection/VideoUploadField'
 import Button from '@/components/ui/Button'
 import { VIDEO_SOURCES } from '@/constants/videoSources'
 
-export default function CameraSourceSelector({ videoSource, disabled }) {
+export default function CameraSourceSelector({ videoSource, minStreamWidth, disabled }) {
   const { type: selectedType, source, error, isConnecting } = videoSource
 
   return (
@@ -56,7 +56,11 @@ export default function CameraSourceSelector({ videoSource, disabled }) {
         )}
 
         {selectedType === 'onvif' && (
-          <OnvifSourcePicker selectedLabel={source?.label} onSelect={videoSource.selectCctv} />
+          <OnvifSourcePicker
+            selectedUrl={source?.url}
+            minStreamWidth={minStreamWidth}
+            onSelect={videoSource.selectCctv}
+          />
         )}
 
         {error && (

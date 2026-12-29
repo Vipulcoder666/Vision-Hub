@@ -60,6 +60,7 @@ export default function AttendancePage() {
       <div className="mt-8">
         <DetectionWorkspace
           taskName="attendance"
+          minStreamWidth={1280}
           videoSource={videoSource}
           session={session}
           onStart={startSession}

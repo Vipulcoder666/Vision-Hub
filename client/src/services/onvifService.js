@@ -1,32 +1,23 @@
-import { mockCameras, mockScans } from '@/mocks/onvif'
-import { mockResponse } from '@/services/mockResponse'
-import { getHoursAgo } from '@/utils/date'
-
-const CAMERA_INTERVAL_MS = 800
-
-export function getScanHistory() {
-  return mockResponse(
-    mockScans.map(({ hoursAgo, ...scan }) => ({ ...scan, startedAt: getHoursAgo(hoursAgo) })),
-  )
-}
+import { openDetectionSocket, requestJson } from '@/services/aiService'
 
 /**
- * Reports mock cameras one at a time and never touches the network. The real scan has to run in a
- * Python service on the user's LAN, because browsers cannot send ONVIF discovery requests.
- * Returns a function that cancels the scan.
+ * Searches the local network, or only checks `address`. Resolves to devices:
+ * `{ id, ipAddress, name, manufacturer, model, status, cameras: [{ id, name, streams }] }`.
  */
-export function discoverCameras({ onCamera, onComplete }) {
-  let cameraIndex = 0
+export const scanForCameras = ({ username, password, address }, signal) =>
+  requestJson('/cameras/scan', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password, address }),
+    signal,
+  })
 
-  const timer = setInterval(() => {
-    if (cameraIndex < mockCameras.length) {
-      onCamera(mockCameras[cameraIndex])
-      cameraIndex += 1
-      return
-    }
-    clearInterval(timer)
-    onComplete()
-  }, CAMERA_INTERVAL_MS)
-
-  return () => clearInterval(timer)
-}
+/** Shows a camera without detection. Returns a function that closes it. */
+export const openLiveView = ({ url, isSmall }, { mediaRef, onFrame, onStatus, onError }) =>
+  openDetectionSocket('live', {
+    source: { type: 'cctv', url, isSmall },
+    mediaRef,
+    onFrame,
+    onStatus,
+    onError,
+  })

@@ -22,6 +22,7 @@ export async function requestJson(path, options) {
   try {
     response = await fetch(getServiceUrl(path), options)
   } catch {
+    // Also reached when the caller cancels the request, and then the message is not shown.
     throw new ServiceError(OFFLINE_MESSAGE)
   }
   if (response.status === 204) return null
@@ -120,7 +121,7 @@ export function openDetectionSocket(
         type: 'start',
         source:
           source.type === 'cctv'
-            ? { type: 'cctv', label: source.label, url: source.url }
+            ? { type: 'cctv', label: source.label, url: source.url, isSmall: source.isSmall }
             : { type: 'browser', label: source.label, isRecording: source.type === 'upload' },
       }),
     )

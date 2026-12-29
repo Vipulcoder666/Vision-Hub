@@ -2,6 +2,7 @@ import { useState } from 'react'
 import PhotoPicker from '@/components/employees/PhotoPicker'
 import PhotoReport from '@/components/employees/PhotoReport'
 import Button from '@/components/ui/Button'
+import TextField from '@/components/ui/TextField'
 import { MIN_EMPLOYEE_PHOTOS } from '@/constants/attendance'
 import { usePhotoUpload } from '@/hooks/usePhotoUpload'
 import { addEmployee } from '@/services/employeeService'
@@ -31,9 +32,10 @@ export default function AddEmployeeForm({ onAdded }) {
     <form onSubmit={handleSubmit} className="rounded-md border border-line bg-surface p-5">
       <fieldset disabled={isSaving} className="min-w-0 space-y-4">
         <legend className="mb-4 font-medium">Add employee</legend>
-        <TextField label="Name" value={name} onChange={setName} maxLength={80} />
+        <TextField label="Name" required value={name} onChange={setName} maxLength={80} />
         <TextField
           label="Employee ID"
+          required
           value={id}
           onChange={setId}
           maxLength={32}
@@ -67,21 +69,5 @@ export default function AddEmployeeForm({ onAdded }) {
         </div>
       )}
     </form>
-  )
-}
-
-function TextField({ label, onChange, ...props }) {
-  return (
-    <label className="block text-sm text-muted">
-      {label}
-      <input
-        type="text"
-        required
-        autoComplete="off"
-        onChange={(event) => onChange(event.target.value)}
-        className="mt-1.5 h-9 w-full rounded border border-line-strong bg-canvas px-3 text-sm text-ink placeholder:text-subtle disabled:opacity-50"
-        {...props}
-      />
-    </label>
   )
 }

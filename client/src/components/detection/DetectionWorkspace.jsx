@@ -2,19 +2,19 @@ import CameraSourceSelector from '@/components/detection/CameraSourceSelector'
 import DetectionControls from '@/components/detection/DetectionControls'
 import VideoPreview from '@/components/detection/VideoPreview'
 
-function getHint({ canStart, isRunning, source }) {
+function getHint({ isRunning, source }) {
   if (isRunning) return 'Video is processed on this computer.'
   if (!source) return 'Choose a video source to begin.'
-  if (canStart) return `Ready: ${source.label}`
-  return 'This is a sample camera. Enter the RTSP address of a real one to start.'
+  return `Ready: ${source.label}`
 }
 
 /**
  * `session` comes from useDetectionSession. `taskName` completes the button labels, as in
- * "Start detection".
+ * "Start detection". `minStreamWidth` chooses between the streams of an ONVIF camera.
  */
 export default function DetectionWorkspace({
   taskName = 'detection',
+  minStreamWidth = 640,
   videoSource,
   session,
   onStart,
@@ -22,7 +22,6 @@ export default function DetectionWorkspace({
 }) {
   const { source } = videoSource
   const { isRunning, error, mediaRef } = session
-  const canStart = Boolean(source) && (source.type !== 'cctv' || Boolean(source.url))
 
   function handlePlaybackError() {
     onStop()
@@ -31,7 +30,11 @@ export default function DetectionWorkspace({
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <CameraSourceSelector videoSource={videoSource} disabled={isRunning} />
+      <CameraSourceSelector
+        videoSource={videoSource}
+        minStreamWidth={minStreamWidth}
+        disabled={isRunning}
+      />
       <section
         aria-label="Workspace"
         className="overflow-hidden rounded-md border border-line bg-surface"
@@ -46,8 +49,8 @@ export default function DetectionWorkspace({
         <DetectionControls
           taskName={taskName}
           isRunning={isRunning}
-          canStart={canStart}
-          hint={getHint({ canStart, isRunning, source })}
+          canStart={Boolean(source)}
+          hint={getHint({ isRunning, source })}
           onStart={onStart}
           onStop={onStop}
         />
