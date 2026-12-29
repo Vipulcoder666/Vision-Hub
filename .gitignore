@@ -14,6 +14,9 @@ dist/
 __pycache__/
 .venv/
 *.pt
+*.onnx
+*.part
+.pytest_cache/
 
 # Editor and OS
 .vscode/*
@@ -21,3 +24,9 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Original project folders, kept locally for reference. They hold camera
+# addresses, keys, employee photos and databases, so they must stay private.
+/attendance_system/
+/human_detection/
+/Fire Detection/
