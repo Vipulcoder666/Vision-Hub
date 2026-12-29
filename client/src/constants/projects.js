@@ -20,7 +20,7 @@ export const PROJECTS = [
     name: 'Attendance System',
     description: 'Review daily attendance and export reports.',
     icon: UsersRound,
-    status: PROJECT_STATUS.inDevelopment,
+    status: PROJECT_STATUS.demo,
   },
   {
     slug: 'fire-smoke-detection',

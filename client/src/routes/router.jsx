@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import DashboardLayout from '@/layouts/DashboardLayout'
+import AttendancePage from '@/pages/AttendancePage'
 import DashboardPage from '@/pages/DashboardPage'
 import HumanDetectionPage from '@/pages/HumanDetectionPage'
 import NotFoundPage from '@/pages/NotFoundPage'
@@ -13,6 +14,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <DashboardPage /> },
       { path: 'projects/human-detection', element: <HumanDetectionPage /> },
+      { path: 'projects/attendance', element: <AttendancePage /> },
       { path: 'projects/:slug', element: <ProjectPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

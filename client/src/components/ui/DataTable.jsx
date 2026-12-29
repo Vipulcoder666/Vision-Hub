@@ -6,8 +6,8 @@ export default function DataTable({ caption, columns, rows, emptyState }) {
     `px-5 py-3 whitespace-nowrap ${align === 'right' ? 'text-right tabular-nums' : 'text-left'}`
 
   return (
-    // Focusable so keyboard users can scroll wide tables sideways.
-    <div role="region" aria-label={caption} tabIndex={0} className="overflow-x-auto">
+    // Focusable for keyboard scrolling. Positioned so screen-reader-only text inside stays clipped.
+    <div role="region" aria-label={caption} tabIndex={0} className="relative overflow-x-auto">
       <table className="w-full text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>

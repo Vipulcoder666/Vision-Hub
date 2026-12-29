@@ -1,7 +1,16 @@
+import { parseDay } from '@/utils/date'
+
 const numberFormat = new Intl.NumberFormat('en-IN')
 const relativeFormat = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
 const percentFormat = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 0 })
 const dateTimeFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+const dayFormat = new Intl.DateTimeFormat('en-IN', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+})
+const shortDayFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' })
 
 export const formatNumber = (value) => numberFormat.format(value)
 
@@ -23,3 +32,7 @@ export function formatDuration(totalSeconds) {
   const seconds = totalSeconds % 60
   return minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`
 }
+
+export const formatDay = (dayString) => dayFormat.format(parseDay(dayString))
+
+export const formatShortDay = (dayString) => shortDayFormat.format(parseDay(dayString))
