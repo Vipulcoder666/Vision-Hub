@@ -5,12 +5,12 @@ Run computer vision projects on your own computer, with a webcam, a video file o
 | Project | Purpose | Status |
 | --- | --- | --- |
 | Human Detection | Detect and count people | Live |
-| Attendance System | Mark employee attendance from CCTV | Demo data |
-| Fire & Smoke Detection | Raise alerts for visible fire and smoke | Demo data |
-| Safety Cap Detection | Check whether people are wearing helmets | Demo data |
+| Attendance System | Mark employee attendance from CCTV | Live |
+| Fire & Smoke Detection | Raise alerts for visible fire and smoke | Live |
+| Safety Cap Detection | Check whether people are wearing helmets | Live |
 | ONVIF Camera Discovery | Find ONVIF cameras on the local network | Demo data |
 
-Projects marked "Demo data" have a complete interface, but their models are not connected yet.
+ONVIF Camera Discovery has a complete interface, but does not scan the network yet.
 
 ## Requirements
 
@@ -53,11 +53,28 @@ npm run dev
 
 Open http://localhost:5173. The top bar shows "AI service online" when both parts are running.
 
+## Models
+
+`download_models.py` gets the models for Human Detection and Attendance. The fire and helmet models are not included. To use those two projects, train or find a YOLO model with these classes and convert it (this needs `pip install ultralytics`):
+
+| Project | Classes | Command, from `ai-services/` |
+| --- | --- | --- |
+| Fire & Smoke Detection | `fire`, `smoke` | `python scripts/export_model.py model.pt fire_smoke` |
+| Safety Cap Detection | `helmet`, `non helmet` | `python scripts/export_model.py model.pt safety_cap` |
+
+## Attendance
+
+1. Open **Attendance System**, then **Manage employees**.
+2. Add each person's name, ID and at least 3 clear, different photos: facing the camera, then turned slightly left and right. Photos that cannot be used are listed with the reason.
+3. Go back, choose the office camera and start attendance. A person is marked once a day, after the camera has recognised them in several frames.
+
+Faces need to be at least 24 pixels wide in the camera picture, and more than 40 for reliable results. For this project use the camera's main stream if faces are far away. A recorded video tests recognition without saving attendance.
+
 ## Using a CCTV camera
 
 1. Connect the computer to the same network as the camera.
 2. Open a project, choose **CCTV / IP camera** and enter its RTSP address, for example `rtsp://user:password@192.168.1.20:554/stream1`. The exact path is in the camera's manual.
-3. Use the camera's sub stream if it has one. It needs much less CPU.
+3. Use the camera's sub stream if it has one, except for attendance. It needs much less CPU.
 
 If the password contains characters such as `@` or `#`, write them URL-encoded (`%40`, `%23`).
 
@@ -73,7 +90,9 @@ One session runs at a time, at 3 frames per second, and the model is skipped whi
 
 ## Privacy
 
-Video is processed on your computer and is not saved. The service accepts connections only from the same computer. It has no login, so do not expose it to a network or the internet.
+Video is processed on your computer and is not saved. Results, employee names, small face pictures and face data are stored only in `ai-services/data/visionhub.db`, which Git ignores. Deleting an employee also deletes their face data and attendance. Get your employees' consent before adding their photos.
+
+The service accepts connections only from the same computer. It has no login, so do not expose it to a network or the internet.
 
 ## How it works
 
