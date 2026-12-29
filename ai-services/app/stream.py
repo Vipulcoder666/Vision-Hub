@@ -1,43 +1,61 @@
 """Runs one detection session over a WebSocket.
 
-The page first sends {"type": "start", "source": {...}}.
+The page first sends {"type": "start", "source": {"type": ..., "label": ...}}.
 - Source "browser" (webcam or video file): the page sends JPEG frames and gets one result for each.
 - Source "cctv": this service reads the camera and sends JPEG frames and results to the page.
 """
 
 import asyncio
 import time
-from typing import Protocol
+from collections.abc import Callable
 
 import cv2
 import numpy as np
 from fastapi import WebSocket, WebSocketDisconnect
 
-from app import config
-from app.sources.rtsp import RtspCamera, is_rtsp_url
+from app import config, storage
+from app.detectors.session import DetectionSession, SessionError, Source
+from app.sources.rtsp import RtspCamera, is_rtsp_url, limit_width
 
 START_TIMEOUT_SECONDS = 10
 JPEG_QUALITY = 70
+MAX_LABEL_LENGTH = 120
 
 
-class Detection(Protocol):
-    def process(self, frame: np.ndarray) -> dict: ...
-
-
-class SessionError(Exception):
-    """The message is shown to the user, so it must never contain a camera address."""
-
-
-async def run_session(websocket: WebSocket, detection: Detection) -> None:
-    source = await _receive_source(websocket)
-
-    if source.get("type") == "browser":
-        await websocket.send_json({"type": "ready", "intervalMs": round(1000 / config.AI_FPS)})
-        await _process_browser_frames(websocket, detection)
-    elif source.get("type") == "cctv" and is_rtsp_url(source.get("url")):
-        await _process_camera(websocket, detection, source["url"])
-    else:
+async def run_session(
+    websocket: WebSocket, project: str, create_session: Callable[[Source], DetectionSession]
+) -> None:
+    request = await _receive_source(websocket)
+    is_camera = request.get("type") == "cctv" and is_rtsp_url(request.get("url"))
+    if not is_camera and request.get("type") != "browser":
         raise SessionError("That video source is not valid.")
+
+    label = str(request.get("label") or "Unnamed source")[:MAX_LABEL_LENGTH]
+    source = Source(label, is_recording=not is_camera and request.get("isRecording") is True)
+    detection = await asyncio.to_thread(create_session, source)
+    started_at, started = storage.now_text(), time.monotonic()
+    try:
+        if is_camera:
+            await _process_camera(websocket, detection, request["url"])
+        else:
+            await websocket.send_json(
+                {
+                    "type": "ready",
+                    "intervalMs": round(1000 / config.AI_FPS),
+                    "frameWidth": detection.frame_width,
+                }
+            )
+            await _process_browser_frames(websocket, detection)
+    finally:
+        if detection.has_frames:
+            storage.save_session(
+                detection.id,
+                project,
+                source.label,
+                started_at,
+                round(time.monotonic() - started),
+                detection.summary(),
+            )
 
 
 async def _receive_source(websocket: WebSocket) -> dict:
@@ -51,7 +69,7 @@ async def _receive_source(websocket: WebSocket) -> dict:
     return source
 
 
-async def _process_browser_frames(websocket: WebSocket, detection: Detection) -> None:
+async def _process_browser_frames(websocket: WebSocket, detection: DetectionSession) -> None:
     while True:
         data = await _receive_frame(websocket)
         started_at = time.monotonic()
@@ -73,8 +91,8 @@ async def _receive_frame(websocket: WebSocket) -> bytes:
     return data
 
 
-async def _process_camera(websocket: WebSocket, detection: Detection, url: str) -> None:
-    camera = RtspCamera(url, config.STREAM_FPS, config.STREAM_WIDTH)
+async def _process_camera(websocket: WebSocket, detection: DetectionSession, url: str) -> None:
+    camera = RtspCamera(url, config.STREAM_FPS, max(config.STREAM_WIDTH, detection.frame_width))
     camera.start()
     tasks = [
         asyncio.create_task(_send_camera_frames(websocket, camera)),
@@ -110,15 +128,16 @@ async def _send_camera_frames(websocket: WebSocket, camera: RtspCamera) -> None:
             await asyncio.sleep(0.02)
             continue
         last_id = frame_id
-        ok, jpeg = await asyncio.to_thread(
-            cv2.imencode, ".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY]
-        )
-        if ok:
-            await websocket.send_bytes(jpeg.tobytes())
+        await websocket.send_bytes(await asyncio.to_thread(_to_preview, frame))
+
+
+def _to_preview(frame: np.ndarray) -> bytes:
+    small = limit_width(frame, config.STREAM_WIDTH)
+    return cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY])[1].tobytes()
 
 
 async def _send_camera_results(
-    websocket: WebSocket, camera: RtspCamera, detection: Detection
+    websocket: WebSocket, camera: RtspCamera, detection: DetectionSession
 ) -> None:
     last_id = 0
     while True:

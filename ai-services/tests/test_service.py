@@ -1,32 +1,16 @@
 import cv2
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from app import config, main
+from app import config, storage
 from app.detectors.motion import MotionGate
 from app.sources.rtsp import is_rtsp_url
 
 ORIGIN = {"origin": "http://localhost:5173"}
-PATH = "/ws/human-detection"
-BROWSER = {"type": "start", "source": {"type": "browser"}}
-
-
-class FakeDetector:
-    def detect(self, frame):
-        return [((10, 10, 50, 90), 0.9)]
-
-
-@pytest.fixture
-def client(monkeypatch, tmp_path):
-    model = tmp_path / "model.onnx"
-    model.touch()
-    monkeypatch.setattr(main, "PERSON_MODEL", model)
-    monkeypatch.setattr(main, "load_person_detector", FakeDetector)
-    monkeypatch.setattr(config, "AI_FPS", 50)
-    with TestClient(main.app) as test_client:
-        yield test_client
+HOST = "ws://localhost"
+PATH = f"{HOST}/ws/human-detection"
+BROWSER = {"type": "start", "source": {"type": "browser", "label": "Webcam"}}
 
 
 def jpeg() -> bytes:
@@ -36,14 +20,30 @@ def jpeg() -> bytes:
 def test_browser_session_returns_a_result_for_each_frame(client):
     with client.websocket_connect(PATH, headers=ORIGIN) as socket:
         socket.send_json(BROWSER)
-        assert socket.receive_json()["type"] == "ready"
+        ready = socket.receive_json()
+        assert (ready["type"], ready["frameWidth"]) == ("ready", 640)
         for _ in range(3):
             socket.send_bytes(jpeg())
             result = socket.receive_json()
         assert result["peopleInFrame"] == 1
         assert result["totalPeople"] == 1
         assert result["confidence"] == 0.9
+        assert result["boxes"][0]["kind"] == "person"
         assert (result["frameWidth"], result["frameHeight"]) == (160, 90)
+
+    [saved] = client.get("/sessions/human-detection").json()
+    assert saved["id"] == result["sessionId"]
+    assert (saved["sourceLabel"], saved["totalPeople"]) == ("Webcam", 1)
+    overview = client.get("/overview").json()
+    assert (overview["activeSessions"], overview["totalDetections"]) == (0, 1)
+    assert overview["activity"][0]["message"] == "1 person counted on Webcam"
+
+
+def test_session_without_frames_is_not_saved(client):
+    with client.websocket_connect(PATH, headers=ORIGIN) as socket:
+        socket.send_json(BROWSER)
+        socket.receive_json()
+    assert storage.list_sessions() == []
 
 
 @pytest.mark.parametrize("headers", [{}, {"origin": "https://example.com"}])
@@ -87,11 +87,29 @@ def test_second_session_waits_until_the_first_ends(client):
         assert third.receive_json()["type"] == "ready"
 
 
+def test_unknown_project_is_rejected(client):
+    with (
+        pytest.raises(WebSocketDisconnect),
+        client.websocket_connect(f"{HOST}/ws/unknown", headers=ORIGIN),
+    ):
+        pass
+
+
 def test_missing_model_is_explained(client, monkeypatch, tmp_path):
-    monkeypatch.setattr(main, "PERSON_MODEL", tmp_path / "missing.onnx")
+    monkeypatch.setattr(config, "MODELS_DIR", tmp_path / "empty")
     with client.websocket_connect(PATH, headers=ORIGIN) as socket:
-        assert "download_models" in socket.receive_json()["message"]
+        assert "yolo11s_rect.onnx" in socket.receive_json()["message"]
     assert client.get("/health").json()["projects"]["human-detection"] is False
+
+
+def test_attendance_needs_employees(client):
+    with client.websocket_connect(f"{HOST}/ws/attendance", headers=ORIGIN) as socket:
+        socket.send_json(BROWSER)
+        assert "Add your employees" in socket.receive_json()["message"]
+
+
+def test_other_host_names_are_rejected(client):
+    assert client.get("/health", headers={"host": "attacker.example"}).status_code == 400
 
 
 @pytest.mark.parametrize(

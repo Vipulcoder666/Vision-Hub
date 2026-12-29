@@ -16,6 +16,9 @@ __pycache__/
 *.pt
 *.onnx
 *.part
+
+# Local database: employees, face data and attendance
+/ai-services/data/
 .pytest_cache/
 
 # Editor and OS

@@ -32,6 +32,14 @@ def is_rtsp_url(url: object) -> bool:
         return False
 
 
+def limit_width(frame: np.ndarray, max_width: int) -> np.ndarray:
+    height, width = frame.shape[:2]
+    if width <= max_width:
+        return frame
+    size = (max_width, round(height * max_width / width))
+    return cv2.resize(frame, size, interpolation=cv2.INTER_AREA)
+
+
 class RtspCamera:
     """`status` is "connecting", "live", "reconnecting" or "failed"."""
 
@@ -112,9 +120,5 @@ class RtspCamera:
     def _resize(self, frame: np.ndarray) -> np.ndarray:
         height, width = frame.shape[:2]
         if (width, height) in SQUEEZED_SIZES:
-            width, height = height * 16 // 9, height
-            frame = cv2.resize(frame, (width, height))
-        if width > self._max_width:
-            size = (self._max_width, round(height * self._max_width / width))
-            frame = cv2.resize(frame, size, interpolation=cv2.INTER_AREA)
-        return frame
+            frame = cv2.resize(frame, (height * 16 // 9, height))
+        return limit_width(frame, self._max_width)

@@ -1,13 +1,28 @@
-"""Follows people between frames, so one person is counted once while they stay in view."""
+"""Follows objects between frames, so each one is counted once while it stays in view."""
+
+from collections import Counter
+from dataclasses import dataclass, field
 
 import numpy as np
 
-from app.detectors.person import Box
+from app.detectors.yolo import Box, Detection
 
 MAX_MISSED = 9
 MAX_DISTANCE = 0.35  # share of the frame width
-SAME_PERSON_OVERLAP = 0.45
+SAME_OBJECT_OVERLAP = 0.45
 CONFIRM_FRAMES = 2  # a one-frame false detection is never counted
+
+
+@dataclass
+class Track:
+    box: Box
+    labels: Counter = field(default_factory=Counter)
+    missed: int = 0
+
+    @property
+    def label(self) -> str:
+        """The label seen most often, so one wrong frame does not change the count."""
+        return self.labels.most_common(1)[0][0]
 
 
 def overlap(a: Box, b: Box) -> float:
@@ -22,46 +37,48 @@ def centre(box: Box) -> tuple[float, float]:
     return (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
 
 
-class PersonTracker:
+class ObjectTracker:
     def __init__(self) -> None:
-        self.total = 0
-        self._tracks: list[dict] = []
+        self.confirmed: list[Track] = []
+        self._active: list[Track] = []
 
-    def update(self, boxes: list[Box], frame_width: int) -> None:
-        for track in self._tracks:
-            track["missed"] += 1
+    def update(self, detections: list[Detection], frame_width: int) -> None:
+        for track in self._active:
+            track.missed += 1
 
-        unmatched = set(range(len(boxes)))
-        if self._tracks and boxes:
-            old = np.array([centre(track["box"]) for track in self._tracks])
-            new = np.array([centre(box) for box in boxes])
+        unmatched = set(range(len(detections)))
+        if self._active and detections:
+            old = np.array([centre(track.box) for track in self._active])
+            new = np.array([centre(detection.box) for detection in detections])
             distances = np.linalg.norm(old[:, None] - new[None], axis=2)
             matched_tracks = set()
 
             # Closest pairs first.
             for flat_index in distances.argsort(axis=None):
-                track_index, box_index = divmod(int(flat_index), len(boxes))
-                if distances[track_index, box_index] > MAX_DISTANCE * frame_width:
+                track_index, index = divmod(int(flat_index), len(detections))
+                if distances[track_index, index] > MAX_DISTANCE * frame_width:
                     break
-                if track_index in matched_tracks or box_index not in unmatched:
+                if track_index in matched_tracks or index not in unmatched:
                     continue
                 matched_tracks.add(track_index)
-                unmatched.discard(box_index)
-                self._see(self._tracks[track_index], boxes[box_index])
+                unmatched.discard(index)
+                self._see(self._active[track_index], detections[index])
 
-        visible = [track["box"] for track in self._tracks if track["missed"] == 0]
-        for box_index in sorted(unmatched):
-            box = boxes[box_index]
-            if any(overlap(box, other) > SAME_PERSON_OVERLAP for other in visible):
+        visible = [track.box for track in self._active if track.missed == 0]
+        for index in sorted(unmatched):
+            box = detections[index].box
+            if any(overlap(box, other) > SAME_OBJECT_OVERLAP for other in visible):
                 continue
             visible.append(box)
-            track = {"seen": 0}
-            self._tracks.append(track)
-            self._see(track, box)
+            track = Track(box)
+            self._active.append(track)
+            self._see(track, detections[index])
 
-        self._tracks = [track for track in self._tracks if track["missed"] <= MAX_MISSED]
+        self._active = [track for track in self._active if track.missed <= MAX_MISSED]
 
-    def _see(self, track: dict, box: Box) -> None:
-        track.update(box=box, missed=0, seen=track["seen"] + 1)
-        if track["seen"] == CONFIRM_FRAMES:
-            self.total += 1
+    def _see(self, track: Track, detection: Detection) -> None:
+        track.box = detection.box
+        track.missed = 0
+        track.labels[detection.label] += 1
+        if track.labels.total() == CONFIRM_FRAMES:
+            self.confirmed.append(track)
