@@ -1,4 +1,5 @@
 import OverviewStats from '@/components/dashboard/OverviewStats'
+import PlannedProjects from '@/components/dashboard/PlannedProjects'
 import ProjectGrid from '@/components/dashboard/ProjectGrid'
 import ActivityTimeline from '@/components/ui/ActivityTimeline'
 import ErrorState from '@/components/ui/ErrorState'
@@ -30,6 +31,11 @@ export default function DashboardPage() {
       <section aria-labelledby="projects-heading" className="mt-10">
         <SectionHeading id="projects-heading" title="Projects" />
         <ProjectGrid />
+      </section>
+
+      <section aria-labelledby="planned-heading" className="mt-10">
+        <SectionHeading id="planned-heading" title="Coming next" note="Not built yet" />
+        <PlannedProjects />
       </section>
 
       {status === 'success' && (

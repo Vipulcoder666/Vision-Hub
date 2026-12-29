@@ -8,9 +8,11 @@ Every project works with a webcam, a video file or a CCTV camera on your network
 | --- | --- | --- |
 | Human Detection | Detect and count people | Live |
 | Attendance System | Mark employee attendance from CCTV | Live |
+| ONVIF Camera Discovery | Find RTSP addresses and watch cameras live | Live |
 | Fire & Smoke Detection | Raise alerts for visible fire and smoke | Live |
 | Safety Cap Detection | Check whether people are wearing helmets | Live |
-| ONVIF Camera Discovery | Find RTSP addresses and watch cameras live | Live |
+
+**Coming next:** Restricted Zone Alert, Product Counter and Number Plate Recognition. These are planned and not built yet.
 
 ## What it covers
 

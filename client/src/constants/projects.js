@@ -1,4 +1,13 @@
-import { Flame, HardHat, PersonStanding, Radar, ScanFace } from 'lucide-react'
+import {
+  Car,
+  Flame,
+  HardHat,
+  OctagonAlert,
+  Package,
+  PersonStanding,
+  Radar,
+  ScanFace,
+} from 'lucide-react'
 
 export const PROJECT_STATUS = {
   live: { label: 'Live', tone: 'success' },
@@ -22,8 +31,16 @@ export const PROJECTS = [
     status: PROJECT_STATUS.live,
   },
   {
-    slug: 'fire-smoke-detection',
+    slug: 'onvif-discovery',
     number: '03',
+    name: 'ONVIF Camera Discovery',
+    description: 'Find the RTSP addresses of your cameras and watch them live.',
+    icon: Radar,
+    status: PROJECT_STATUS.live,
+  },
+  {
+    slug: 'fire-smoke-detection',
+    number: '04',
     name: 'Fire & Smoke Detection',
     description: 'Watch a feed for visible fire and smoke.',
     icon: Flame,
@@ -31,19 +48,30 @@ export const PROJECTS = [
   },
   {
     slug: 'safety-cap-detection',
-    number: '04',
+    number: '05',
     name: 'Safety Cap Detection',
     description: 'Check whether people on site are wearing helmets.',
     icon: HardHat,
     status: PROJECT_STATUS.live,
   },
+]
+
+/** Ideas that are not built yet, so they have no page. */
+export const PLANNED_PROJECTS = [
   {
-    slug: 'onvif-discovery',
-    number: '05',
-    name: 'ONVIF Camera Discovery',
-    description: 'Find the RTSP addresses of your cameras and watch them live.',
-    icon: Radar,
-    status: PROJECT_STATUS.live,
+    name: 'Restricted Zone Alert',
+    description: 'Draw an area on the picture and get an alert when somebody enters it.',
+    icon: OctagonAlert,
+  },
+  {
+    name: 'Product Counter',
+    description: 'Count products as they move along a conveyor belt.',
+    icon: Package,
+  },
+  {
+    name: 'Number Plate Recognition',
+    description: 'Read number plates and log vehicles at a gate.',
+    icon: Car,
   },
 ]
 
