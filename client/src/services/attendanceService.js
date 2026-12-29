@@ -1,5 +1,5 @@
 import { createMockAttendance, mockEmployees, mockRecognitionFrames } from '@/mocks/attendance'
-import { mockResponse } from '@/services/mockResponse'
+import { mockResponse, replayFrames } from '@/services/mockResponse'
 import { summariseAttendance } from '@/utils/attendance'
 import { getDaysAgo } from '@/utils/date'
 import { formatTime } from '@/utils/format'
@@ -39,12 +39,9 @@ export function getAttendanceHistory() {
 export function subscribeToAttendance(onResult) {
   const marks = new Map()
   const unknownPeople = new Set()
-  let frameIndex = 0
 
-  const timer = setInterval(() => {
-    const frame = mockRecognitionFrames[frameIndex % mockRecognitionFrames.length]
+  return replayFrames(mockRecognitionFrames, RESULT_INTERVAL_MS, (frame) => {
     const { employeeId, unknownPersonId, confidence, peopleInFrame, framesPerSecond } = frame
-    frameIndex += 1
 
     if (unknownPersonId) unknownPeople.add(unknownPersonId)
     if (employeeId && !marks.has(employeeId)) {
@@ -58,7 +55,5 @@ export function subscribeToAttendance(onResult) {
       unknownPeople: unknownPeople.size,
       marks: [...marks.values()],
     })
-  }, RESULT_INTERVAL_MS)
-
-  return () => clearInterval(timer)
+  })
 }

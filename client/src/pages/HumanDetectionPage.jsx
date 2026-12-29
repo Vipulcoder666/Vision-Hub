@@ -1,15 +1,35 @@
 import { useState } from 'react'
 import DetectionWorkspace from '@/components/detection/DetectionWorkspace'
-import HumanDetectionHistory from '@/components/detection/HumanDetectionHistory'
+import HistoryTable from '@/components/detection/HistoryTable'
 import HumanDetectionStats from '@/components/detection/HumanDetectionStats'
 import ProjectHeader from '@/components/ui/ProjectHeader'
 import SectionHeading from '@/components/ui/SectionHeading'
+import { DURATION_COLUMN, SOURCE_COLUMN, STARTED_COLUMN } from '@/constants/historyColumns'
 import { getProject } from '@/constants/projects'
 import { useDetectionSession } from '@/hooks/useDetectionSession'
 import { useVideoSource } from '@/hooks/useVideoSource'
-import { subscribeToHumanDetection } from '@/services/humanDetectionService'
+import { getHumanDetectionHistory, subscribeToHumanDetection } from '@/services/humanDetectionService'
+import { formatNumber, formatPercent } from '@/utils/format'
 
 const project = getProject('human-detection')
+
+const HISTORY_COLUMNS = [
+  SOURCE_COLUMN,
+  STARTED_COLUMN,
+  DURATION_COLUMN,
+  {
+    key: 'totalPeople',
+    header: 'People',
+    align: 'right',
+    render: (row) => formatNumber(row.totalPeople),
+  },
+  {
+    key: 'confidence',
+    header: 'Confidence',
+    align: 'right',
+    render: (row) => formatPercent(row.confidence),
+  },
+]
 
 export default function HumanDetectionPage() {
   const [finishedSessions, setFinishedSessions] = useState([])
@@ -56,9 +76,13 @@ export default function HumanDetectionPage() {
           title="Detection history"
           note="Demo data. New sessions are cleared when you leave this page."
         />
-        <div className="rounded-md border border-line bg-surface">
-          <HumanDetectionHistory newSessions={finishedSessions} />
-        </div>
+        <HistoryTable
+          caption="Detection history"
+          columns={HISTORY_COLUMNS}
+          loadRows={getHumanDetectionHistory}
+          newRows={finishedSessions}
+          emptyTitle="No sessions yet"
+        />
       </section>
     </>
   )

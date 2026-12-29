@@ -1,4 +1,17 @@
-/** Columns: `{ key, header, render?, align? }`. The first column labels each row. */
+const NO_VALUE = '–'
+
+function getCellContent(column, row) {
+  const content = column.render ? column.render(row) : (row[column.key] ?? NO_VALUE)
+  if (!column.truncate) return content
+
+  return (
+    <span className="block max-w-56 truncate" title={row[column.key]}>
+      {content}
+    </span>
+  )
+}
+
+/** Columns: `{ key, header, render?, align?, truncate? }`. The first column labels each row. */
 export default function DataTable({ caption, columns, rows, emptyState }) {
   if (rows.length === 0) return emptyState
 
@@ -23,7 +36,7 @@ export default function DataTable({ caption, columns, rows, emptyState }) {
           {rows.map((row) => (
             <tr key={row.id}>
               {columns.map((column, index) => {
-                const content = column.render ? column.render(row) : row[column.key]
+                const content = getCellContent(column, row)
                 return index === 0 ? (
                   <th key={column.key} scope="row" className={`font-medium ${getCellClasses(column)}`}>
                     {content}

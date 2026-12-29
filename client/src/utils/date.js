@@ -8,6 +8,8 @@ export function toDayString(date) {
 // Without a time, `new Date('YYYY-MM-DD')` is read as UTC and can land on the previous day.
 export const parseDay = (dayString) => new Date(`${dayString}T00:00`)
 
+export const getHoursAgo = (hours) => new Date(Date.now() - hours * 3_600_000).toISOString()
+
 export function getDaysAgo(count) {
   const date = new Date()
   date.setDate(date.getDate() - count)

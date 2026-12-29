@@ -27,22 +27,14 @@ const COLUMNS = [
       return <StatusBadge tone={tone}>{label}</StatusBadge>
     },
   },
-  { key: 'markedAt', header: 'Marked at', render: (row) => row.markedAt ?? NO_VALUE },
+  { key: 'markedAt', header: 'Marked at' },
   {
     key: 'confidence',
     header: 'Confidence',
     align: 'right',
     render: (row) => (row.confidence ? formatPercent(row.confidence) : NO_VALUE),
   },
-  {
-    key: 'sourceLabel',
-    header: 'Source',
-    render: (row) => (
-      <span className="block max-w-48 truncate" title={row.sourceLabel}>
-        {row.sourceLabel ?? NO_VALUE}
-      </span>
-    ),
-  },
+  { key: 'sourceLabel', header: 'Source', truncate: true },
 ]
 
 /** `marks` are recognitions from this page that the loaded records do not include yet. */
