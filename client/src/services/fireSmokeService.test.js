@@ -6,7 +6,7 @@ afterEach(() => vi.useRealTimers())
 
 it('raises one alert per hazard while it stays visible, and a new one when it returns', () => {
   const onResult = vi.fn()
-  const unsubscribe = subscribeToFireSmoke(onResult)
+  const unsubscribe = subscribeToFireSmoke({ onResult })
   const alertTypes = () => onResult.mock.lastCall[0].alerts.map((alert) => alert.type)
 
   vi.advanceTimersByTime(10_000)

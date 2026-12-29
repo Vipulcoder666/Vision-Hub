@@ -18,7 +18,7 @@ export function getFireSmokeAlerts() {
  * Replays mock results on a timer. A WebSocket subscription can replace this with the same shape.
  * A hazard raises one alert when it appears, not one for every frame it stays visible.
  */
-export function subscribeToFireSmoke(onResult) {
+export function subscribeToFireSmoke({ onResult }) {
   const visibleHazards = new Set()
   let alerts = []
 

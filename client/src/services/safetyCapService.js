@@ -14,7 +14,7 @@ export function getSafetyCapHistory() {
 }
 
 /** Replays mock results on a timer. A WebSocket subscription can replace this with the same shape. */
-export function subscribeToSafetyCap(onResult) {
+export function subscribeToSafetyCap({ onResult }) {
   let withHelmet = 0
   let withoutHelmet = 0
 

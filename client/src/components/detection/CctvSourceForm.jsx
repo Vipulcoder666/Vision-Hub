@@ -10,7 +10,7 @@ export default function CctvSourceForm({ onSubmit }) {
     event.preventDefault()
     const host = getRtspHost(address)
     setIsInvalid(!host)
-    if (host) onSubmit(host)
+    if (host) onSubmit({ label: host, url: address.trim() })
   }
 
   return (

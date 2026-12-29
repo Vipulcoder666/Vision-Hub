@@ -1,13 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
+import { drawFrame } from '@/utils/videoFrame'
 
 /**
  * Runs one detection session at a time.
- * `subscribe(onResult)` must start sending results and return a function that stops them.
+ *
+ * `subscribe(session)` must start sending results to `session.onResult` and return a function that
+ * stops them. Live services also use `onStatus`, `onFrame` (CCTV pictures) and `onError`.
+ * `onInterrupted` runs when a session fails by itself, and should stop it like the Stop button.
  */
-export function useDetectionSession(subscribe) {
+export function useDetectionSession(subscribe, { onInterrupted } = {}) {
   const [isRunning, setIsRunning] = useState(false)
+  const [status, setStatus] = useState('connecting')
   const [result, setResult] = useState(null)
+  const [error, setError] = useState(null)
   const sessionRef = useRef(null)
+  // The <video> frames are read from, or the <canvas> CCTV pictures are drawn on.
+  const mediaRef = useRef(null)
 
   useEffect(
     () => () => {
@@ -17,17 +25,29 @@ export function useDetectionSession(subscribe) {
     [],
   )
 
-  function start(sourceLabel) {
+  function start(source) {
     if (sessionRef.current) return
 
-    const session = { sourceLabel, startedAt: new Date(), lastResult: null }
-    session.unsubscribe = subscribe((nextResult) => {
-      session.lastResult = nextResult
-      setResult(nextResult)
+    const session = { sourceLabel: source.label, startedAt: new Date(), lastResult: null }
+    session.unsubscribe = subscribe({
+      source,
+      mediaRef,
+      onStatus: setStatus,
+      onResult: (nextResult) => {
+        session.lastResult = nextResult
+        setResult(nextResult)
+      },
+      onFrame: (blob) => drawFrame(mediaRef, blob),
+      onError: (message) => {
+        setError(message)
+        onInterrupted?.()
+      },
     })
 
     sessionRef.current = session
+    setStatus('connecting')
     setResult(null)
+    setError(null)
     setIsRunning(true)
   }
 
@@ -49,5 +69,5 @@ export function useDetectionSession(subscribe) {
     }
   }
 
-  return { isRunning, result, start, stop }
+  return { isRunning, status, result, error, mediaRef, start, stop }
 }

@@ -22,7 +22,8 @@ export default function AttendancePage() {
   const [savedMarks, setSavedMarks] = useState(NO_MARKS)
   const dateInputRef = useRef(null)
 
-  const { isRunning, result, start, stop } = useDetectionSession(subscribeToAttendance)
+  const session = useDetectionSession(subscribeToAttendance)
+  const { isRunning, result, start, stop } = session
   const videoSource = useVideoSource({ initialType: 'cctv', onDisconnect: stopSession })
 
   const withSource = (marks, sourceLabel) => marks.map((mark) => ({ ...mark, sourceLabel }))
@@ -31,14 +32,14 @@ export default function AttendancePage() {
 
   function startSession() {
     setDay(today)
-    start(videoSource.source.label)
+    start(videoSource.source)
   }
 
   function stopSession() {
-    const session = stop()
-    if (!session?.result) return
+    const summary = stop()
+    if (!summary?.result) return
     setSavedMarks((marks) =>
-      mergeMarks(marks, withSource(session.result.marks, session.sourceLabel)),
+      mergeMarks(marks, withSource(summary.result.marks, summary.sourceLabel)),
     )
   }
 
@@ -56,7 +57,8 @@ export default function AttendancePage() {
         <DetectionWorkspace
           taskName="attendance"
           videoSource={videoSource}
-          isRunning={isRunning}
+          isDemo
+          session={session}
           onStart={startSession}
           onStop={stopSession}
         />

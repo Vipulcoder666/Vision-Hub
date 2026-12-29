@@ -39,7 +39,8 @@ const withSource = (alerts, sourceLabel) => alerts.map((alert) => ({ ...alert, s
 
 export default function FireSmokePage() {
   const [savedAlerts, setSavedAlerts] = useState([])
-  const { isRunning, result, start, stop } = useDetectionSession(subscribeToFireSmoke)
+  const session = useDetectionSession(subscribeToFireSmoke)
+  const { isRunning, result, start, stop } = session
   const videoSource = useVideoSource({ onDisconnect: stopDetection })
 
   const liveAlerts =
@@ -47,10 +48,10 @@ export default function FireSmokePage() {
   const latestAlert = liveAlerts[0]
 
   function stopDetection() {
-    const session = stop()
-    if (!session?.result) return
+    const summary = stop()
+    if (!summary?.result) return
     setSavedAlerts((alerts) => [
-      ...withSource(session.result.alerts, session.sourceLabel),
+      ...withSource(summary.result.alerts, summary.sourceLabel),
       ...alerts,
     ])
   }
@@ -62,8 +63,9 @@ export default function FireSmokePage() {
       <div className="mt-8">
         <DetectionWorkspace
           videoSource={videoSource}
-          isRunning={isRunning}
-          onStart={() => start(videoSource.source.label)}
+          isDemo
+          session={session}
+          onStart={() => start(videoSource.source)}
           onStop={stopDetection}
         />
       </div>

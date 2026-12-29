@@ -82,10 +82,10 @@ export function useVideoSource({ initialType = 'webcam', onDisconnect }) {
     setSource({ type: 'upload', url, label: file.name })
   }
 
-  /** Used for typed RTSP addresses and discovered cameras. Neither can play in a browser yet. */
-  function selectCctv(label) {
+  /** Sample cameras from demo discovery have no `url`, so they can be chosen but not started. */
+  function selectCctv({ label, url = null }) {
     clear()
-    setSource({ type: 'cctv', label })
+    setSource({ type: 'cctv', label, url })
   }
 
   return {

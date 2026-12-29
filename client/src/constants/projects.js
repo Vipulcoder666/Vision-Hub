@@ -1,6 +1,7 @@
 import { Flame, HardHat, PersonStanding, Radar, ScanFace } from 'lucide-react'
 
 export const PROJECT_STATUS = {
+  live: { label: 'Live', tone: 'success' },
   demo: { label: 'Demo', tone: 'accent' },
 }
 
@@ -11,7 +12,7 @@ export const PROJECTS = [
     name: 'Human Detection',
     description: 'Detect and count people in a video feed.',
     icon: PersonStanding,
-    status: PROJECT_STATUS.demo,
+    status: PROJECT_STATUS.live,
   },
   {
     slug: 'attendance',

@@ -36,7 +36,7 @@ export function getAttendanceHistory() {
  * Replays mock recognitions on a timer. A WebSocket subscription can replace this with the same
  * shape. `marks` holds each recognised employee once, at the time they were first seen.
  */
-export function subscribeToAttendance(onResult) {
+export function subscribeToAttendance({ onResult }) {
   const marks = new Map()
   const unknownPeople = new Set()
 

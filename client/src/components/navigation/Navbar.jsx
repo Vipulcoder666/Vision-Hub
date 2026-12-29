@@ -1,6 +1,6 @@
 import Breadcrumbs from '@/components/navigation/Breadcrumbs'
 import MobileMenu from '@/components/navigation/MobileMenu'
-import StatusBadge from '@/components/ui/StatusBadge'
+import ServiceStatus from '@/components/navigation/ServiceStatus'
 
 export default function Navbar() {
   return (
@@ -8,7 +8,7 @@ export default function Navbar() {
       <MobileMenu />
       <Breadcrumbs />
       <div className="ml-auto shrink-0">
-        <StatusBadge tone="accent">Demo mode</StatusBadge>
+        <ServiceStatus />
       </div>
     </header>
   )

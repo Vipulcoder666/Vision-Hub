@@ -17,7 +17,7 @@ export default function OnvifSourcePicker({ selectedLabel, onSelect }) {
               <button
                 type="button"
                 aria-pressed={selectedLabel === camera.name}
-                onClick={() => onSelect(camera.name)}
+                onClick={() => onSelect({ label: camera.name })}
                 className="w-full rounded border border-transparent px-3 py-2 text-left text-sm transition-colors hover:bg-raised aria-pressed:border-line-strong aria-pressed:bg-raised"
               >
                 {camera.name}

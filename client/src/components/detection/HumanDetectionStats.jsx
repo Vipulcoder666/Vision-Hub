@@ -8,9 +8,9 @@ export default function HumanDetectionStats({ result }) {
   return (
     <StatGrid columns={4}>
       <StatCard label="Total people" value={result ? formatNumber(result.totalPeople) : NO_VALUE} />
-      <StatCard label="In frame" value={result ? result.peopleInFrame : NO_VALUE} />
-      <StatCard label="Confidence" value={result ? formatPercent(result.confidence) : NO_VALUE} />
-      <StatCard label="FPS" value={result ? result.framesPerSecond : NO_VALUE} />
+      <StatCard label="In frame" value={result?.peopleInFrame ?? NO_VALUE} />
+      <StatCard label="Confidence" value={result?.confidence ? formatPercent(result.confidence) : NO_VALUE} />
+      <StatCard label="AI FPS" value={result?.framesPerSecond ?? NO_VALUE} />
     </StatGrid>
   )
 }

@@ -35,14 +35,15 @@ const HISTORY_COLUMNS = [
 
 export default function SafetyCapPage() {
   const [finishedSessions, setFinishedSessions] = useState([])
-  const { isRunning, result, start, stop } = useDetectionSession(subscribeToSafetyCap)
+  const session = useDetectionSession(subscribeToSafetyCap)
+  const { isRunning, result, start, stop } = session
   const videoSource = useVideoSource({ onDisconnect: stopDetection })
 
   function stopDetection() {
-    const session = stop()
-    if (!session?.result) return
+    const summary = stop()
+    if (!summary?.result) return
 
-    const { result: lastResult, ...details } = session
+    const { result: lastResult, ...details } = summary
     const { withHelmet, withoutHelmet } = lastResult
     setFinishedSessions((sessions) => [{ ...details, withHelmet, withoutHelmet }, ...sessions])
   }
@@ -54,8 +55,9 @@ export default function SafetyCapPage() {
       <div className="mt-8">
         <DetectionWorkspace
           videoSource={videoSource}
-          isRunning={isRunning}
-          onStart={() => start(videoSource.source.label)}
+          isDemo
+          session={session}
+          onStart={() => start(videoSource.source)}
           onStop={stopDetection}
         />
       </div>
