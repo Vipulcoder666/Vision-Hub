@@ -1,4 +1,5 @@
 import OverviewStats from '@/components/dashboard/OverviewStats'
+import ProjectGrid from '@/components/dashboard/ProjectGrid'
 import ActivityTimeline from '@/components/ui/ActivityTimeline'
 import ErrorState from '@/components/ui/ErrorState'
 import LoadingState from '@/components/ui/LoadingState'
@@ -23,6 +24,13 @@ export default function DashboardPage() {
             totalDetections={overview.totalDetections}
           />
         )}
+      </section>
+
+      <section aria-labelledby="projects-heading" className="mt-10">
+        <h2 id="projects-heading" className="mb-4 text-lg font-medium">
+          Projects
+        </h2>
+        <ProjectGrid />
       </section>
 
       {status === 'success' && (
