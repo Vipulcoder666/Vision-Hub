@@ -10,6 +10,7 @@ const dayFormat = new Intl.DateTimeFormat('en-IN', {
   month: 'short',
   year: 'numeric',
 })
+const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' })
 const shortDayFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' })
 
 export const formatNumber = (value) => numberFormat.format(value)
@@ -36,3 +37,6 @@ export function formatDuration(totalSeconds) {
 export const formatDay = (dayString) => dayFormat.format(parseDay(dayString))
 
 export const formatShortDay = (dayString) => shortDayFormat.format(parseDay(dayString))
+
+/** 24-hour local time, such as 09:05. */
+export const formatTime = (date) => timeFormat.format(date)

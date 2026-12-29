@@ -5,12 +5,13 @@ import DataTable from '@/components/ui/DataTable'
 import EmptyState from '@/components/ui/EmptyState'
 import ErrorState from '@/components/ui/ErrorState'
 import LoadingState from '@/components/ui/LoadingState'
-import SectionHeading from '@/components/ui/SectionHeading'
 import StatCard from '@/components/ui/StatCard'
 import StatGrid from '@/components/ui/StatGrid'
 import StatusBadge from '@/components/ui/StatusBadge'
+import { ATTENDANCE_STATUS } from '@/constants/attendance'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { getAttendance } from '@/services/attendanceService'
+import { applyMarks, summariseAttendance } from '@/utils/attendance'
 import { formatDay, formatPercent } from '@/utils/format'
 
 const NO_VALUE = '–'
@@ -18,22 +19,34 @@ const NO_VALUE = '–'
 const COLUMNS = [
   { key: 'name', header: 'Employee' },
   { key: 'id', header: 'ID' },
-  { key: 'department', header: 'Department' },
   {
     key: 'status',
     header: 'Status',
-    render: ({ status }) =>
-      status === 'present' ? (
-        <StatusBadge tone="success">Present</StatusBadge>
-      ) : (
-        <StatusBadge tone="danger">Absent</StatusBadge>
-      ),
+    render: (row) => {
+      const { label, tone } = ATTENDANCE_STATUS[row.status]
+      return <StatusBadge tone={tone}>{label}</StatusBadge>
+    },
   },
-  { key: 'checkIn', header: 'Check in', align: 'right', render: (row) => row.checkIn ?? NO_VALUE },
-  { key: 'checkOut', header: 'Check out', align: 'right', render: (row) => row.checkOut ?? NO_VALUE },
+  { key: 'markedAt', header: 'Marked at', render: (row) => row.markedAt ?? NO_VALUE },
+  {
+    key: 'confidence',
+    header: 'Confidence',
+    align: 'right',
+    render: (row) => (row.confidence ? formatPercent(row.confidence) : NO_VALUE),
+  },
+  {
+    key: 'sourceLabel',
+    header: 'Source',
+    render: (row) => (
+      <span className="block max-w-48 truncate" title={row.sourceLabel}>
+        {row.sourceLabel ?? NO_VALUE}
+      </span>
+    ),
+  },
 ]
 
-export default function AttendanceDay({ day }) {
+/** `marks` are recognitions from this page that the loaded records do not include yet. */
+export default function AttendanceDay({ day, isToday, marks }) {
   const loadDay = useCallback(() => getAttendance(day), [day])
   const { status, data, retry } = useAsyncData(loadDay)
 
@@ -42,9 +55,7 @@ export default function AttendanceDay({ day }) {
     return <Panel><ErrorState title="Could not load attendance" onRetry={retry} /></Panel>
   }
 
-  const { records, summary } = data
-
-  if (records.length === 0) {
+  if (data.length === 0) {
     return (
       <Panel>
         <EmptyState
@@ -56,26 +67,26 @@ export default function AttendanceDay({ day }) {
     )
   }
 
+  const records = applyMarks(data, marks)
+  const summary = summariseAttendance(records)
+
   return (
     <>
       <StatGrid columns={4}>
         <StatCard label="Total employees" value={summary.total} />
         <StatCard label="Present" value={summary.present} />
-        <StatCard label="Absent" value={summary.absent} />
+        <StatCard label={isToday ? 'Not marked yet' : 'Absent'} value={summary.absent} />
         <StatCard label="Attendance" value={formatPercent(summary.rate)} />
       </StatGrid>
 
-      <section aria-labelledby="employees-heading" className="mt-10">
-        <SectionHeading
-          id="employees-heading"
-          title="Employees"
-          note={`Demo data for ${formatDay(day)}`}
-          action={<ExportReportButton day={day} records={records} />}
-        />
+      <div className="mt-4 flex justify-end">
+        <ExportReportButton day={day} records={records} />
+      </div>
+      <div className="mt-4">
         <Panel>
           <DataTable caption={`Attendance for ${formatDay(day)}`} columns={COLUMNS} rows={records} />
         </Panel>
-      </section>
+      </div>
     </>
   )
 }

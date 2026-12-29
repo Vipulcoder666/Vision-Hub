@@ -60,7 +60,7 @@ export default function CameraSourceSelector({ videoSource, disabled }) {
           </p>
         )}
         {disabled && (
-          <p className="mt-3 text-xs text-subtle">Stop detection to change the source.</p>
+          <p className="mt-3 text-xs text-subtle">Stop the session to change the source.</p>
         )}
       </div>
     </fieldset>

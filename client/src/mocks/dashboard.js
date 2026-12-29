@@ -9,7 +9,7 @@ export const mockDetectionsByProject = {
 export const mockActivity = [
   { id: 'act-1', projectSlug: 'safety-cap-detection', message: 'Person without a helmet at Loading Bay', minutesAgo: 6, isAlert: true },
   { id: 'act-2', projectSlug: 'human-detection', message: 'Session started on Main Entrance', minutesAgo: 24 },
-  { id: 'act-3', projectSlug: 'attendance', message: 'Attendance report exported', minutesAgo: 71 },
+  { id: 'act-3', projectSlug: 'attendance', message: '9 employees marked present at Office Entrance', minutesAgo: 71 },
   { id: 'act-4', projectSlug: 'fire-smoke-detection', message: 'Smoke detected in Warehouse B', minutesAgo: 190, isAlert: true },
   { id: 'act-5', projectSlug: 'onvif-discovery', message: 'Network scan found 4 cameras', minutesAgo: 1510 },
 ]

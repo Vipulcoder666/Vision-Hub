@@ -1,4 +1,4 @@
-import { Flame, HardHat, PersonStanding, Radar, UsersRound } from 'lucide-react'
+import { Flame, HardHat, PersonStanding, Radar, ScanFace } from 'lucide-react'
 
 export const PROJECT_STATUS = {
   inDevelopment: { label: 'In development', tone: 'warning' },
@@ -18,8 +18,8 @@ export const PROJECTS = [
     slug: 'attendance',
     number: '02',
     name: 'Attendance System',
-    description: 'Review daily attendance and export reports.',
-    icon: UsersRound,
+    description: 'Mark employee attendance from office CCTV cameras.',
+    icon: ScanFace,
     status: PROJECT_STATUS.demo,
   },
   {

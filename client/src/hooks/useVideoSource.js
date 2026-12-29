@@ -7,8 +7,8 @@ const stopStream = (stream) => stream.getTracks().forEach((track) => track.stop(
  * Owns the selected video source and the browser resources behind it.
  * `onDisconnect` runs when a webcam stops by itself, for example when it is unplugged.
  */
-export function useVideoSource({ onDisconnect }) {
-  const [type, setType] = useState('webcam')
+export function useVideoSource({ initialType = 'webcam', onDisconnect }) {
+  const [type, setType] = useState(initialType)
   const [source, setSource] = useState(null)
   const [error, setError] = useState(null)
   const [isConnecting, setIsConnecting] = useState(false)
