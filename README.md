@@ -1,6 +1,8 @@
 # VisionHub
 
-Run computer vision projects on your own computer, with a webcam, a video file or a CCTV camera on your network. No cloud account and no GPU needed.
+A personal project that brings my computer vision work together in one web app. It combines real-time detection in Python with a React interface, and runs on an ordinary laptop: no cloud account and no GPU needed.
+
+Every project works with a webcam, a video file or a CCTV camera on your network. VisionHub is made for learning and personal use. It is not a commercial product or a certified safety system.
 
 | Project | Purpose | Status |
 | --- | --- | --- |
@@ -9,6 +11,25 @@ Run computer vision projects on your own computer, with a webcam, a video file o
 | Fire & Smoke Detection | Raise alerts for visible fire and smoke | Live |
 | Safety Cap Detection | Check whether people are wearing helmets | Live |
 | ONVIF Camera Discovery | Find RTSP addresses and watch cameras live | Live |
+
+## What it covers
+
+- **Object detection:** YOLO models exported to ONNX, with class-aware filtering of overlapping boxes.
+- **Tracking and counting:** people are followed between frames, so each one is counted once while in view.
+- **Face recognition:** faces are compared with enrolled photos, and a name is accepted only after several matching frames.
+- **Fewer false alarms:** fire and smoke must appear in consecutive frames before an alert is raised.
+- **Low CPU use:** the models are skipped while the picture is still, and old frames are dropped instead of queued.
+- **Cameras:** ONVIF discovery, RTSP streaming, automatic reconnection and a live grid of up to 9 cameras.
+- **Full stack:** results stream to the browser over WebSockets, with a REST API and a local database.
+
+## Built with
+
+| Part | Technology |
+| --- | --- |
+| Web app | React, Vite, Tailwind CSS, React Router, Recharts |
+| Service | Python, FastAPI, WebSockets, SQLite |
+| Computer vision | ONNX Runtime, OpenCV, PyAV, YOLO, YuNet (face detection), SFace (face recognition) |
+| Tests | pytest, Vitest, ESLint |
 
 ## Requirements
 
@@ -64,7 +85,7 @@ Open http://localhost:5173. The top bar shows "AI service online" when both part
 
 1. Open **Attendance System**, then **Manage employees**.
 2. Add each person's name, ID and at least 3 clear, different photos: facing the camera, then turned slightly left and right. Photos that cannot be used are listed with the reason.
-3. Go back, choose the office camera and start attendance. A person is marked once a day, after the camera has recognised them in several frames.
+3. Go back, choose a camera and start attendance. A person is marked once a day, after the camera has recognised them in several frames.
 
 Faces need to be at least 24 pixels wide in the camera picture, and more than 40 for reliable results. For this project use the camera's main stream if faces are far away. A recorded video tests recognition without saving attendance.
 
@@ -99,7 +120,7 @@ One session runs at a time, at 3 frames per second, and the model is skipped whi
 
 ## Privacy
 
-Video is processed on your computer and is not saved. Results, employee names, small face pictures and face data are stored only in `ai-services/data/visionhub.db`, which Git ignores. Camera passwords are never stored: they stay in the open page until it is reloaded. Deleting an employee also deletes their face data and attendance. Get your employees' consent before adding their photos.
+Video is processed on your computer and is not saved. Results, employee names, small face pictures and face data are stored only in `ai-services/data/visionhub.db`, which Git ignores. Camera passwords are never stored: they stay in the open page until it is reloaded. Deleting an employee also deletes their face data and attendance. Get consent before adding photos of other people.
 
 The service accepts connections only from the same computer. It has no login, so do not expose it to a network or the internet.
 
