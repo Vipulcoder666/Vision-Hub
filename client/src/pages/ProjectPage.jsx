@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom'
 import EmptyState from '@/components/ui/EmptyState'
-import StatusBadge from '@/components/ui/StatusBadge'
+import ProjectHeader from '@/components/ui/ProjectHeader'
 import { getProject } from '@/constants/projects'
 import NotFoundPage from '@/pages/NotFoundPage'
 
@@ -12,12 +12,7 @@ export default function ProjectPage() {
 
   return (
     <>
-      <title>{`${project.name} | VisionHub`}</title>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{project.name}</h1>
-        <StatusBadge tone={project.status.tone}>{project.status.label}</StatusBadge>
-      </div>
-      <p className="mt-1.5 text-muted">{project.description}</p>
+      <ProjectHeader project={project} />
 
       <div className="mt-8 rounded-md border border-line bg-surface">
         <EmptyState

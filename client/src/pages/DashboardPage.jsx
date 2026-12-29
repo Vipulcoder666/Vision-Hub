@@ -3,6 +3,7 @@ import ProjectGrid from '@/components/dashboard/ProjectGrid'
 import ActivityTimeline from '@/components/ui/ActivityTimeline'
 import ErrorState from '@/components/ui/ErrorState'
 import LoadingState from '@/components/ui/LoadingState'
+import SectionHeading from '@/components/ui/SectionHeading'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { getDashboardOverview } from '@/services/dashboardService'
 
@@ -27,20 +28,13 @@ export default function DashboardPage() {
       </section>
 
       <section aria-labelledby="projects-heading" className="mt-10">
-        <h2 id="projects-heading" className="mb-4 text-lg font-medium">
-          Projects
-        </h2>
+        <SectionHeading id="projects-heading" title="Projects" />
         <ProjectGrid />
       </section>
 
       {status === 'success' && (
         <section aria-labelledby="activity-heading" className="mt-10">
-          <div className="mb-4 flex items-baseline gap-3">
-            <h2 id="activity-heading" className="text-lg font-medium">
-              Recent activity
-            </h2>
-            <span className="text-xs text-subtle">Demo data</span>
-          </div>
+          <SectionHeading id="activity-heading" title="Recent activity" note="Demo data" />
           <div className="rounded-md border border-line bg-surface">
             <ActivityTimeline events={overview.activity} />
           </div>

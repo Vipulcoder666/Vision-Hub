@@ -12,7 +12,7 @@ export const PROJECTS = [
     name: 'Human Detection',
     description: 'Detect and count people in a video feed.',
     icon: PersonStanding,
-    status: PROJECT_STATUS.inDevelopment,
+    status: PROJECT_STATUS.demo,
   },
   {
     slug: 'attendance',

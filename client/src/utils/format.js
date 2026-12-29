@@ -1,5 +1,7 @@
 const numberFormat = new Intl.NumberFormat('en-IN')
 const relativeFormat = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+const percentFormat = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 0 })
+const dateTimeFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
 
 export const formatNumber = (value) => numberFormat.format(value)
 
@@ -10,4 +12,14 @@ export function formatRelativeTime(isoDate) {
   if (minutes < 60) return relativeFormat.format(-minutes, 'minute')
   if (minutes < 24 * 60) return relativeFormat.format(-Math.round(minutes / 60), 'hour')
   return relativeFormat.format(-Math.round(minutes / (24 * 60)), 'day')
+}
+
+export const formatPercent = (ratio) => percentFormat.format(ratio)
+
+export const formatDateTime = (isoDate) => dateTimeFormat.format(new Date(isoDate))
+
+export function formatDuration(totalSeconds) {
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds % 60
+  return minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`
 }
