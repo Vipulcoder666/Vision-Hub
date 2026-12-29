@@ -5,7 +5,7 @@ import DashboardPage from '@/pages/DashboardPage'
 import FireSmokePage from '@/pages/FireSmokePage'
 import HumanDetectionPage from '@/pages/HumanDetectionPage'
 import NotFoundPage from '@/pages/NotFoundPage'
-import ProjectPage from '@/pages/ProjectPage'
+import OnvifDiscoveryPage from '@/pages/OnvifDiscoveryPage'
 import RouteErrorPage from '@/pages/RouteErrorPage'
 import SafetyCapPage from '@/pages/SafetyCapPage'
 
@@ -19,7 +19,7 @@ export const router = createBrowserRouter([
       { path: 'projects/attendance', element: <AttendancePage /> },
       { path: 'projects/fire-smoke-detection', element: <FireSmokePage /> },
       { path: 'projects/safety-cap-detection', element: <SafetyCapPage /> },
-      { path: 'projects/:slug', element: <ProjectPage /> },
+      { path: 'projects/onvif-discovery', element: <OnvifDiscoveryPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
